@@ -503,10 +503,22 @@ dataset reads PARTIAL. A dataset with `source.view` is view-bounded,
 for layers too large to load whole (FEMA USA Structures: ~135 million
 footprints): below `view.maxAltitudeM` it queries ArcGIS for what intersects a
 window around the point the camera looks at (half the camera height each way,
-330 m – 5.5 km, clipped to the visible rectangle), one page per view after the
-camera settles, replacing the previous set only when the new one is ready and
-aborting a superseded request; above it the row reads "zoom in to load this
-layer" and nothing is fetched. Footprints are ground-clamped polygons (draped on
+330 m – 5.5 km, clipped to the visible rectangle), after the camera settles.
+ArcGIS queries overscan this window by 10% on each edge and keep up to four
+recent results per layer in memory for the manifest's cacheSeconds. A complete
+cached window containing the current view avoids both a request and a redraw
+when already displayed; a capped or oversized overscan retries the exact view
+once, and nearby views in that dense region skip the overscan. Partial results
+only match that exact view. Counts and legends describe the loaded window,
+including its buffer. An in-flight buffered request
+covering a nearby view is reused; obsolete requests are aborted. Failed loads
+keep the last good geometry; transient failures retry at most three times
+(1, 2, 4 seconds), with a 30-second timeout per load. HTTP client errors and
+exact-window byte-cap failures are not automatically retried.
+Draw sets persist across view changes, letting the renderer keep old ground
+primitives until their replacements are ready. Above the altitude limit the
+row reads "zoom in to load this layer" and nothing is fetched; disabling or
+removing the layer releases its cache. Footprints are ground-clamped polygons (draped on
 Google 3D tiles too), without outlines. Zoom to layer lands straight above the
 manifest's `view.sample` area at 60 % of the altitude limit. View-bounded
 entries are ArcGIS or GeoParquet, and browser-direct, in this build.
