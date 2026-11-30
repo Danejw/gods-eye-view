@@ -400,7 +400,7 @@ export function createLibraryHandler({
   async function data(entry, params) {
     const view = Boolean(entry.source.view);
     const bboxText = params.get('bbox');
-    const bbox = view ? parseLibraryViewBox(bboxText) : null;
+    const bbox = view ? parseLibraryViewBox(bboxText, entry.source.view.adaptive === true) : null;
     if (view && !bbox) return json(400, { error: 'invalid_bbox' });
     if (!view && bboxText !== null) return json(400, { error: 'invalid_bbox' });
     try {

@@ -10877,3 +10877,7 @@ browser-only media links, refresh cadence, and location provenance where
 available. When MLIT serves its recognized adjustment image, `/api/cctv/frame`
 returns a God’s Eye maintenance card and `/api/cctv/health` reports the camera
 as degraded with the provider-adjustment reason.
+
+### Adaptive ArcGIS regional loading
+
+Opt-in `source.view.adaptive` expands the view altitude ceiling to 300 km, queries a wider camera window clipped to coverage, and uses bounded quadrant paging and scale-dependent geometry simplification in the shared browser/proxy format loader. Per-dataset `source.pageSize` defaults to 2,000. Oversized pages retry with fewer records within the same request budget, and partial results retain the existing PARTIAL state. Existing non-adaptive entries retain the original loading behavior. Overview imagery is not automatically generated.

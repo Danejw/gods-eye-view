@@ -26,18 +26,20 @@
     },
     "fetch": "browser-direct",
     "view": {
-      "maxAltitudeM": 40000,
+      "maxAltitudeM": 250000,
       "sample": [
         -158.08,
         21.33,
         -158.02,
         21.37
-      ]
+      ],
+      "adaptive": true
     },
     "cacheSeconds": 86400,
-    "maxBytes": 8388608,
-    "maxFeatures": 2000,
-    "maxPages": 1
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 500
   },
   "display": {
     "color": "#4ade80",

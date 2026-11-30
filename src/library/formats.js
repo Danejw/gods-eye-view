@@ -422,6 +422,78 @@ export function datasetRequestUrl(source) {
  *   `[west, south, east, north]`.
  * @returns {Promise<{ type: 'FeatureCollection', features: object[], dropped: number, truncated: boolean }>}
  */
+/**
+ * Load a regional ArcGIS view using a shared request, feature and byte budget.
+ * Give each quadrant a first page before paging any dense quadrant. GeoJSON
+ * uses EPSG:4326, so maxAllowableOffset is expressed in degrees.
+ */
+async function loadAdaptiveArcgis(entry, readPage, bbox, budget) {
+  const { source } = entry;
+  const coverage = entry.coverage?.bbox;
+  const box = coverage ? [
+    Math.max(bbox[0], coverage[0]), Math.max(bbox[1], coverage[1]),
+    Math.min(bbox[2], coverage[2]), Math.min(bbox[3], coverage[3]),
+  ] : bbox;
+  if (box[0] >= box[2] || box[1] >= box[3])
+    return { candidates: [], truncated: false };
+  const span = Math.max(box[2] - box[0], box[3] - box[1]);
+  const side = span > 0.10 && source.maxPages >= 4 ? 2 : 1;
+  const pageSize = Math.min(source.pageSize ?? 2000,
+    Math.max(1, Math.floor(source.maxFeatures / (side * side))));
+  const query = { ...source.query };
+  if (span > 0.04)
+    query.maxAllowableOffset = String(Math.min(0.001, span / 1500));
+  const queue = [];
+  for (let y = 0; y < side; y++)
+    for (let x = 0; x < side; x++) {
+      const dx = (box[2] - box[0]) / side;
+      const dy = (box[3] - box[1]) / side;
+      queue.push({ box: [box[0] + x * dx, box[1] + y * dy,
+        box[0] + (x + 1) * dx, box[1] + (y + 1) * dy],
+        offset: 0, size: pageSize, tile: y * side + x });
+    }
+  const candidates = [];
+  const owners = new Map();
+  let truncated = false;
+  let successes = 0;
+  let lastOversize = null;
+  for (let request = 0; request < source.maxPages && queue.length; request++) {
+    if (budget.remainingBytes < 1024 || candidates.length >= source.maxFeatures) break;
+    const task = queue.shift();
+    const size = Math.min(task.size, source.maxFeatures - candidates.length);
+    const url = arcgisPageUrl(source.url, query, task.offset, size, task.box);
+    const pageBudget = { remainingBytes: Math.min(budget.remainingBytes, 2 * 1024 * 1024) };
+    const before = pageBudget.remainingBytes;
+    let parsed;
+    try {
+      parsed = parseLibraryBody('arcgis', await readPage(url, pageBudget));
+    } catch (error) {
+      if (error?.code !== 'RESPONSE_TOO_LARGE') throw error;
+      lastOversize = error;
+      if (size > 1) queue.push({ ...task, size: Math.max(1, Math.floor(size / 2)) });
+      else truncated = true;
+      continue;
+    } finally {
+      budget.remainingBytes -= before - pageBudget.remainingBytes;
+    }
+    successes++;
+    for (const feature of parsed.candidates) {
+      const key = feature?.id != null
+        ? 'id:' + feature.id : 'feature:' + JSON.stringify(feature);
+      if (owners.has(key) && owners.get(key) !== task.tile) continue;
+      owners.set(key, task.tile);
+      candidates.push(feature);
+    }
+    if (parsed.exceededTransferLimit || parsed.candidates.length >= size) {
+      if (parsed.candidates.length)
+        queue.push({ ...task, offset: task.offset + parsed.candidates.length, size });
+      else truncated = true;
+    }
+  }
+  if (!successes && lastOversize) throw lastOversize;
+  return { candidates, truncated: truncated || queue.length > 0 };
+}
+
 export async function loadLibraryDataset(
   entry,
   readPage,
@@ -431,13 +503,17 @@ export async function loadLibraryDataset(
   const budget = { remainingBytes: source.maxBytes };
   const candidates = [];
   let truncated = false;
-  if (source.format === 'arcgis') {
+  if (source.format === 'arcgis' && source.view?.adaptive && bbox) {
+    const adaptive = await loadAdaptiveArcgis(entry, readPage, bbox, budget);
+    candidates.push(...adaptive.candidates);
+    truncated = adaptive.truncated;
+  } else if (source.format === 'arcgis') {
     for (let page = 0; page < source.maxPages; page++) {
       const url = arcgisPageUrl(
         source.url,
         source.query,
         candidates.length,
-        2000,
+        source.pageSize ?? 2000,
         bbox,
       );
       const parsed = parseLibraryBody('arcgis', await readPage(url, budget));

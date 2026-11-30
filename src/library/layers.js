@@ -725,7 +725,7 @@ export function createLibraryViewLayer(
   },
 ) {
   const id = libraryLayerId(entry.id);
-  const { maxAltitudeM, sample } = entry.source.view;
+  const { maxAltitudeM, sample, adaptive = false } = entry.source.view;
   // Zoom lands on the sample area, low enough for the layer to load.
   const extent = {
     ...(sample
@@ -884,10 +884,10 @@ export function createLibraryViewLayer(
     if (!target) return null;
     const { lon, lat } = toLonLatH(target);
     const halfLat = Math.min(
-      VIEW_MAX_HALF_DEG,
+      adaptive ? 3 : VIEW_MAX_HALF_DEG,
       Math.max(
         VIEW_MIN_HALF_DEG,
-        (pose.height * VIEW_HALF_PER_METRE) / 111_320,
+        (pose.height * (adaptive ? 1 : VIEW_HALF_PER_METRE)) / 111_320,
       ),
     );
     const halfLon = halfLat / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
@@ -900,6 +900,11 @@ export function createLibraryViewLayer(
         Math.min(box[2], visible.east),
         Math.min(box[3], visible.north),
       ];
+    if (adaptive && entry.coverage?.bbox) {
+      const [w, s, e, n] = entry.coverage.bbox;
+      box = [Math.max(w, box[0]), Math.max(s, box[1]),
+        Math.min(e, box[2]), Math.min(n, box[3])];
+    }
     // A view across the antimeridian or off the globe is skipped.
     return box[0] < box[2] && box[1] < box[3] && box[0] >= -180 && box[2] <= 180
       ? box
@@ -918,24 +923,27 @@ export function createLibraryViewLayer(
     return now() - record.fetchedAt < ttlMs;
   }
 
-  function matches(record, box, key) {
+  // A coarse overview cannot satisfy a finer request just because it covers it.
+  const detail = (height) => adaptive ? Math.floor(Math.log2(Math.max(300, height))) : 0;
+
+  function matches(record, box, key, level) {
     return (
-      record && (!arcgis || fresh(record)) &&
+      record && record.level === level && (!arcgis || fresh(record)) &&
       (record.truncated || !arcgis
         ? record.requestKey === key
         : containsView(record.box, box))
     );
   }
 
-  function cachedView(box, key) {
-    if (drawn && matches(loaded, box, key)) return loaded;
+  function cachedView(box, key, level) {
+    if (drawn && matches(loaded, box, key, level)) return loaded;
     if (!arcgis) return null;
     for (const [id, record] of [...cache].reverse()) {
       if (!fresh(record)) {
         cache.delete(id);
         continue;
       }
-      if (matches(record, box, key)) {
+      if (matches(record, box, key, level)) {
         remember(record);
         return record;
       }
@@ -990,7 +998,8 @@ export function createLibraryViewLayer(
       retryKey = key;
       retryCount = 0;
     }
-    const hit = cachedView(box, key);
+    const level = detail(height);
+    const hit = cachedView(box, key, level);
     if (hit) {
       abort();
       loading = false;
@@ -1006,7 +1015,7 @@ export function createLibraryViewLayer(
     // A request for the same view (or a buffered area covering the new
     // view) stays in flight. Keep its latest desired view for a cap fallback.
     if (
-      pending &&
+      pending && pending.level === level &&
       (pending.key === key ||
         (arcgis && pending.buffered && containsView(pending.box, box)))
     ) {
@@ -1025,10 +1034,11 @@ export function createLibraryViewLayer(
         (record) => fresh(record) && record.denseBox && containsView(record.denseBox, box),
       );
     const request = {
-      box: arcgis && !dense ? queryBox(bufferedView(box)) : box,
+      box: arcgis && !dense && !adaptive ? queryBox(bufferedView(box)) : box,
       view: box,
       key,
-      buffered: arcgis && !dense,
+      buffered: arcgis && !dense && !adaptive,
+      level,
       denseBox: dense?.denseBox ?? null,
     };
     pending = request;
@@ -1071,6 +1081,7 @@ export function createLibraryViewLayer(
       const record = {
         box: request.box,
         requestKey: request.key,
+        level: request.level,
         denseBox: request.denseBox,
         features: result.features,
         truncated: Boolean(result.truncated),

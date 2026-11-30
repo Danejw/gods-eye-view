@@ -301,3 +301,39 @@ test('a colorBy field, nested or not, becomes the flat colour key', () => {
   );
   assert.equal(properties.__gevColorKey, 'Wildfires');
 });
+
+test('adaptive ArcGIS covers four quadrants before following dense pages', async () => {
+  const value = entry({ format: 'arcgis', url: 'https://s.example.org/FeatureServer/0',
+    view: { adaptive: true, maxAltitudeM: 250000 }, pageSize: 2, maxPages: 5,
+    maxFeatures: 20, maxBytes: 16000000 });
+  const urls = [];
+  const result = await loadLibraryDataset(value, async (url) => {
+    const params = new URL(url).searchParams;
+    urls.push(params);
+    return JSON.stringify({ type: 'FeatureCollection',
+      exceededTransferLimit: true,
+      features: [{ ...point(1, 1), id: 7 }] });
+  }, { bbox: [-158.4, 21.2, -157.6, 21.8] });
+  assert.equal(urls.length, 5);
+  assert.equal(new Set(urls.slice(0, 4).map(p => p.get('geometry'))).size, 4);
+  assert.equal(urls[4].get('resultOffset'), '1');
+  assert.equal(urls[0].get('resultRecordCount'), '2');
+  assert.ok(Number(urls[0].get('maxAllowableOffset')) > 0);
+  assert.equal(result.truncated, true);
+  assert.equal(result.features.length, 2);
+});
+
+test('adaptive ArcGIS retries oversized pages with smaller requests', async () => {
+  const value = entry({ format: 'arcgis', url: 'https://s.example.org/FeatureServer/0',
+    view: { adaptive: true, maxAltitudeM: 250000 }, pageSize: 8, maxPages: 3,
+    maxFeatures: 20, maxBytes: 16000000 });
+  const sizes = [];
+  const result = await loadLibraryDataset(value, async (url) => {
+    const size = Number(new URL(url).searchParams.get('resultRecordCount'));
+    sizes.push(size);
+    if (size > 4) throw Object.assign(new Error('too large'), { code: 'RESPONSE_TOO_LARGE' });
+    return JSON.stringify({ type: 'FeatureCollection', features: [point(1, 1)] });
+  }, { bbox: [0, 0, 0.01, 0.01] });
+  assert.deepEqual(sizes, [8, 4]);
+  assert.equal(result.truncated, false);
+});

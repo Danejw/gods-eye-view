@@ -483,3 +483,23 @@ test('failed ArcGIS requests retry with a bounded delay, but client errors do no
   assert.equal(rejected, 1);
   await blocked.destroy(viewer);
 });
+
+test('adaptive view queries island-scale coverage without affecting legacy limits', async (t) => {
+  const boxes = [];
+  const adaptive = { ...entry, coverage: { bbox: [-158.32, 21.22, -157.63, 21.74] },
+    source: { ...entry.source, view: { adaptive: true, maxAltitudeM: 250000 } } };
+  const layer = createLibraryViewLayer(adaptive, { source: {
+    loadDataset: async (_entry, { bbox }) => {
+      boxes.push(bbox);
+      return { features: [polygon], truncated: false };
+    },
+  } });
+  const { viewer } = fakeViewer(t, { height: 130500, lon: -157.95, lat: 21.49 });
+  await layer.init(viewer);
+  await layer.enable(viewer);
+  assert.equal(boxes.length, 1);
+  assert.ok(boxes[0][0] <= -158.32 && boxes[0][2] >= -157.63);
+  assert.ok(boxes[0][1] <= 21.22 && boxes[0][3] >= 21.74);
+  assert.equal(layer.getStats().count, 1);
+  await layer.destroy(viewer);
+});

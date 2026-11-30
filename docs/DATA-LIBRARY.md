@@ -106,6 +106,7 @@ Unknown fields are errors, so a typo cannot silently drop a cap or a licence.
 | `source.cacheSeconds` | no | 60–86,400, default 3,600. How long the proxy keeps a response. |
 | `source.maxBytes` | no | Body cap, default 16 MiB, at most 32 MiB. |
 | `source.maxFeatures` | no | Feature cap, default 10,000, at most 20,000. A capped dataset reads PARTIAL. |
+| `source.pageSize` | no | ArcGIS only: 1–2,000 records per request; defaults to 2,000. Use the provider's record limit or a smaller value for complex polygons. |
 | `source.maxPages` | no | ArcGIS pages to follow, default 5, at most 10. |
 | `source.view` | no | `{ "maxAltitudeM": 300–50000, "sample": [w, s, e, n] }`. Makes a huge ArcGIS layer view-bounded: below that camera height it loads what is in view, one page at a time; above it the row asks the viewer to zoom in. Needs `arcgis` or `geoparquet`, and `browser-direct`. `sample` is where Zoom to layer lands and what `library:probe` queries. |
 | `source.partitions` | no | GeoParquet only: `{ "listUrl": "<S3 ListObjectsV2 URL with prefix>", "keyBase": "<URL keys are relative to>" }`, both on the source host. Needs `source.view`. The library indexes each file by its footer bbox and reads only the files in view. |
@@ -228,3 +229,7 @@ A library entry can be proposed for DATA LAYERS when it has global or
 near-global coverage, is keyless or uses a key the registry already has, has
 stayed `verified` with no stale period for about six months, and a core
 maintainer will own it. Promotion and demotion are maintainer decisions.
+
+### Adaptive regional ArcGIS views
+
+Set `source.view.adaptive: true` for regional ArcGIS datasets that need a wider overview, and choose `maxAltitudeM` up to 300,000. The view follows the visible area within a bounded window, clipped to declared coverage. Regional queries use four spatial quadrants when the request budget allows, round-robin paging, and server-side geometry simplification at wider scales. The page size, total request count, byte and feature caps still apply; incomplete results are marked PARTIAL. Fine views do not reuse coarse cached geometry. Dense layers may still need a provider-hosted raster overview; this vector path does not promise complete parcel coverage at island scale.

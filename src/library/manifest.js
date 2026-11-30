@@ -80,12 +80,12 @@ const VIEW_GRID_MAX_DEG = 1;
  * @param {number[]} box `[west, south, east, north]` in degrees.
  * @returns {number[]|null} The snapped box, or null for one too large.
  */
-export function libraryViewBox([west, south, east, north]) {
+export function libraryViewBox([west, south, east, north], adaptive = false) {
   const span = Math.max(east - west, north - south);
   if (!(span > 0)) return null;
   let cell = VIEW_GRID_MIN_DEG;
   while (cell < span) cell *= 2;
-  if (cell > VIEW_GRID_MAX_DEG) return null;
+  if (cell > (adaptive ? 4 : VIEW_GRID_MAX_DEG)) return null;
   const left = Math.floor(west / cell) * cell;
   const bottom = Math.floor(south / cell) * cell;
   return [left, bottom, left + 2 * cell, bottom + 2 * cell];
@@ -99,7 +99,7 @@ export function libraryViewBox([west, south, east, north]) {
  * @param {string|null} text
  * @returns {number[]|null}
  */
-export function parseLibraryViewBox(text) {
+export function parseLibraryViewBox(text, adaptive = false) {
   if (typeof text !== 'string' || text.length > 128) return null;
   const box = text.split(',').map(Number);
   if (box.length !== 4 || !box.every(Number.isFinite)) return null;
@@ -107,7 +107,7 @@ export function parseLibraryViewBox(text) {
   const [west, south, east, north] = box;
   const cell = (east - west) / 2;
   if (north - south !== 2 * cell) return null;
-  if (!(cell >= VIEW_GRID_MIN_DEG && cell <= VIEW_GRID_MAX_DEG)) return null;
+  if (!(cell >= VIEW_GRID_MIN_DEG && cell <= (adaptive ? 4 : VIEW_GRID_MAX_DEG))) return null;
   if (2 ** Math.round(Math.log2(cell)) !== cell) return null;
   if (!Number.isInteger(west / cell) || !Number.isInteger(south / cell))
     return null;
@@ -156,6 +156,7 @@ export const MAX_TILE_ZOOM = 22;
 /** View-bounded datasets load only below this camera height range (m). */
 export const MIN_VIEW_ALTITUDE_M = 300;
 export const MAX_VIEW_ALTITUDE_M = 50_000;
+export const MAX_ADAPTIVE_ALTITUDE_M = 300_000;
 
 const TOP_LEVEL_KEYS = new Set([
   'id',
@@ -190,6 +191,7 @@ const SOURCE_KEYS = new Set([
   'maxBytes',
   'maxFeatures',
   'maxPages',
+  'pageSize',
   'minZoom',
   'maxZoom',
   'bounded',
@@ -352,6 +354,9 @@ function checkSource(entry, errors) {
     !boundedInteger(source.maxFeatures, 1, MAX_MAX_FEATURES)
   )
     errors.push(`source.maxFeatures must be at most ${MAX_MAX_FEATURES}`);
+  if (source.pageSize !== undefined &&
+      (source.format !== 'arcgis' || !boundedInteger(source.pageSize, 1, 2000)))
+    errors.push('source.pageSize needs arcgis and an integer from 1 to 2000');
   if (source.maxPages !== undefined) {
     if (source.format !== 'arcgis')
       errors.push('source.maxPages applies to arcgis only');
@@ -374,17 +379,19 @@ function checkSource(entry, errors) {
     const valid =
       isObject(view) &&
       Object.keys(view).every((key) =>
-        ['maxAltitudeM', 'sample'].includes(key),
+        ['maxAltitudeM', 'sample', 'adaptive'].includes(key),
       ) &&
       boundedInteger(
         view.maxAltitudeM,
         MIN_VIEW_ALTITUDE_M,
-        MAX_VIEW_ALTITUDE_M,
+        view.adaptive === true ? MAX_ADAPTIVE_ALTITUDE_M : MAX_VIEW_ALTITUDE_M,
       ) &&
+      (view.adaptive === undefined ||
+        (view.adaptive === true && source.format === 'arcgis')) &&
       (view.sample === undefined || validBbox(view.sample));
     if (!valid)
       errors.push(
-        `source.view needs maxAltitudeM (${MIN_VIEW_ALTITUDE_M}–${MAX_VIEW_ALTITUDE_M}) and an optional sample bbox`,
+        `source.view needs maxAltitudeM (${MIN_VIEW_ALTITUDE_M}–${MAX_VIEW_ALTITUDE_M}, or ${MAX_ADAPTIVE_ALTITUDE_M} with adaptive ArcGIS loading) and an optional sample bbox`,
       );
     // View-bounded loading queries the camera's box; this build does that
     // for ArcGIS layers and partitioned GeoParquet, fetched by the browser
