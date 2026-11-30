@@ -303,7 +303,7 @@ test('a colorBy field, nested or not, becomes the flat colour key', () => {
 });
 
 test('adaptive ArcGIS covers four quadrants before following dense pages', async () => {
-  const value = entry({ format: 'arcgis', url: 'https://s.example.org/FeatureServer/0',
+  const value = entry({ format: 'arcgis', fetch: 'browser-direct', url: 'https://s.example.org/FeatureServer/0',
     view: { adaptive: true, maxAltitudeM: 250000 }, pageSize: 2, maxPages: 5,
     maxFeatures: 20, maxBytes: 16000000 });
   const urls = [];
@@ -324,7 +324,7 @@ test('adaptive ArcGIS covers four quadrants before following dense pages', async
 });
 
 test('adaptive ArcGIS retries oversized pages with smaller requests', async () => {
-  const value = entry({ format: 'arcgis', url: 'https://s.example.org/FeatureServer/0',
+  const value = entry({ format: 'arcgis', fetch: 'browser-direct', url: 'https://s.example.org/FeatureServer/0',
     view: { adaptive: true, maxAltitudeM: 250000 }, pageSize: 8, maxPages: 3,
     maxFeatures: 20, maxBytes: 16000000 });
   const sizes = [];
