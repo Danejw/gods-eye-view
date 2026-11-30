@@ -1,0 +1,61 @@
+{
+  "id": "hawaii-zoning-hawaii-county",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Hawaii County zoning",
+  "provider": "Hawaii Statewide GIS",
+  "description": "County zoning designations, November 2023 source. County proprietary data; verify permitted use and current zoning with the county.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -156.15,
+      18.85,
+      -154.75,
+      20.35
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/2",
+    "query": {
+      "outFields": "zone,district,ordinance"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 20000,
+      "sample": [
+        -155.11,
+        19.7,
+        -155.08,
+        19.73
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 2000,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#c084fc",
+    "label": "zone",
+    "fields": [
+      "district",
+      "ordinance"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/2",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "County of Hawaii; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/2"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

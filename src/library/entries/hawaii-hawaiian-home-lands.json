@@ -1,0 +1,60 @@
+{
+  "id": "hawaii-hawaiian-home-lands",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Hawaii Hawaiian Home Lands (DHHL)",
+  "provider": "Hawaii Statewide GIS",
+  "description": "DHHL summary land inventory, November 2022 source. Informational boundaries; verify against official records.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/8",
+    "query": {
+      "outFields": "island,gis_acres"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 40000,
+      "sample": [
+        -158.08,
+        21.33,
+        -158.02,
+        21.37
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 2000,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#4ade80",
+    "label": "island",
+    "fields": [
+      "gis_acres"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/8",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Department of Hawaiian Home Lands; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/8"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

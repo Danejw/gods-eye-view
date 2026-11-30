@@ -1,0 +1,52 @@
+{
+  "id": "hawaii-energy-projects",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Hawaii statewide energy projects",
+  "provider": "Hawaii State Energy Office",
+  "description": "Selected operating and planned energy projects, including renewable generation, storage and fossil fuel projects. Status as reported by HSEO.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services.arcgis.com/HQ0xoN0EzDPBOEci/arcgis/rest/services/Statewide_Energy_Project_Directory/FeatureServer/0",
+    "query": {
+      "outFields": "Project,Technology,Status"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 2000,
+    "maxPages": 3
+  },
+  "display": {
+    "color": "#ffc23d",
+    "label": "Project",
+    "fields": [
+      "Technology",
+      "Status"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://energy.hawaii.gov/hawaii-statewide-energy-projects-directory/",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Hawaii State Energy Office",
+    "url": "https://services.arcgis.com/HQ0xoN0EzDPBOEci/arcgis/rest/services/Statewide_Energy_Project_Directory/FeatureServer/0"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

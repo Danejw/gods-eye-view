@@ -35,10 +35,21 @@ import grandForksNd from './entries/grand-forks-nd.json' with { type: 'json' };
 import gsiJapanMap from './entries/gsi-japan-map.json' with { type: 'json' };
 import gsiJapanPhoto from './entries/gsi-japan-photo.json' with { type: 'json' };
 import gvpHoloceneVolcanoes from './entries/gvp-holocene-volcanoes.json' with { type: 'json' };
+import hawaiiAhupuaa from './entries/hawaii-ahupuaa.json' with { type: 'json' };
+import hawaiiAirports from './entries/hawaii-airports.json' with { type: 'json' };
+import hawaiiCommercialHarbors from './entries/hawaii-commercial-harbors.json' with { type: 'json' };
+import hawaiiEnergyProjects from './entries/hawaii-energy-projects.json' with { type: 'json' };
 import hawaiiFloodZones from './entries/hawaii-flood-zones.json' with { type: 'json' };
+import hawaiiHawaiianHomeLands from './entries/hawaii-hawaiian-home-lands.json' with { type: 'json' };
 import hawaiiLandUseDistricts from './entries/hawaii-land-use-districts.json' with { type: 'json' };
+import hawaiiPublicSchools from './entries/hawaii-public-schools.json' with { type: 'json' };
 import hawaiiStatewideParcels from './entries/hawaii-statewide-parcels.json' with { type: 'json' };
 import hawaiiTsunamiZones from './entries/hawaii-tsunami-zones.json' with { type: 'json' };
+import hawaiiWastewaterTreatmentPlants from './entries/hawaii-wastewater-treatment-plants.json' with { type: 'json' };
+import hawaiiZoningHawaiiCounty from './entries/hawaii-zoning-hawaii-county.json' with { type: 'json' };
+import hawaiiZoningHonolulu from './entries/hawaii-zoning-honolulu.json' with { type: 'json' };
+import hawaiiZoningKauai from './entries/hawaii-zoning-kauai.json' with { type: 'json' };
+import hawaiiZoningMaui from './entries/hawaii-zoning-maui.json' with { type: 'json' };
 import iaStatewideImagery from './entries/ia-statewide-imagery.json' with { type: 'json' };
 import idStatewideImagery from './entries/id-statewide-imagery.json' with { type: 'json' };
 import ignOrthophotosFrance from './entries/ign-orthophotos-france.json' with { type: 'json' };
@@ -138,10 +149,21 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   gsiJapanMap,
   gsiJapanPhoto,
   gvpHoloceneVolcanoes,
+  hawaiiAhupuaa,
+  hawaiiAirports,
+  hawaiiCommercialHarbors,
+  hawaiiEnergyProjects,
   hawaiiFloodZones,
+  hawaiiHawaiianHomeLands,
   hawaiiLandUseDistricts,
+  hawaiiPublicSchools,
   hawaiiStatewideParcels,
   hawaiiTsunamiZones,
+  hawaiiWastewaterTreatmentPlants,
+  hawaiiZoningHawaiiCounty,
+  hawaiiZoningHonolulu,
+  hawaiiZoningKauai,
+  hawaiiZoningMaui,
   iaStatewideImagery,
   idStatewideImagery,
   ignOrthophotosFrance,

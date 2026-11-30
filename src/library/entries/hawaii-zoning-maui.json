@@ -1,0 +1,61 @@
+{
+  "id": "hawaii-zoning-maui",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Maui County zoning (published coverage)",
+  "provider": "Hawaii Statewide GIS",
+  "description": "County zoning, July 2025 source; digital Molokai coverage is incomplete. Parcel alignment may differ from current parcel data.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -157.36,
+      20.45,
+      -155.9,
+      21.25
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/33",
+    "query": {
+      "outFields": "zone_code,zone_dist,island"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 20000,
+      "sample": [
+        -156.51,
+        20.87,
+        -156.47,
+        20.91
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 2000,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#c084fc",
+    "label": "zone_code",
+    "fields": [
+      "zone_dist",
+      "island"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/33",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Maui County Department of Planning; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/33"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

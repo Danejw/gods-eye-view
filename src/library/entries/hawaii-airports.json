@@ -1,0 +1,60 @@
+{
+  "id": "hawaii-airports",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Hawaii state airports",
+  "provider": "Hawaii Statewide GIS",
+  "description": "State airport areas, March 2019 source. Informational only, not for navigation.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Infrastructure/MapServer/13",
+    "query": {
+      "outFields": "airport_name,airport_code"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 20000,
+      "sample": [
+        -157.95,
+        21.3,
+        -157.9,
+        21.34
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 2000,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#38bdf8",
+    "label": "airport_name",
+    "fields": [
+      "airport_code"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Infrastructure/MapServer/13",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Hawaii Department of Transportation, Airports Division; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Infrastructure/MapServer/13"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

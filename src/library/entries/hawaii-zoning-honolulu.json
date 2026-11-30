@@ -1,0 +1,61 @@
+{
+  "id": "hawaii-zoning-honolulu",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Honolulu County zoning (Oahu)",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Honolulu zoning, September 2023 state snapshot. Verify current zoning with the county.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -158.32,
+      21.22,
+      -157.63,
+      21.74
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/3",
+    "query": {
+      "outFields": "zone_class,zoning_des,zoning_lab"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 20000,
+      "sample": [
+        -157.88,
+        21.29,
+        -157.85,
+        21.32
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 2000,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#c084fc",
+    "label": "zone_class",
+    "fields": [
+      "zoning_des",
+      "zoning_lab"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/3",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "City and County of Honolulu; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/3"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

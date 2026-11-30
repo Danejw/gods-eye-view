@@ -95,5 +95,16 @@
   ["hawaii-flood-zones", "2l"],
   ["hawaii-land-use-districts", "2m"],
   ["hawaii-statewide-parcels", "2n"],
-  ["hawaii-tsunami-zones", "2o"]
+  ["hawaii-tsunami-zones", "2o"],
+  ["hawaii-ahupuaa", "2p"],
+  ["hawaii-airports", "2q"],
+  ["hawaii-commercial-harbors", "2r"],
+  ["hawaii-energy-projects", "2s"],
+  ["hawaii-hawaiian-home-lands", "2t"],
+  ["hawaii-public-schools", "2u"],
+  ["hawaii-wastewater-treatment-plants", "2v"],
+  ["hawaii-zoning-hawaii-county", "2w"],
+  ["hawaii-zoning-honolulu", "2x"],
+  ["hawaii-zoning-kauai", "2y"],
+  ["hawaii-zoning-maui", "2z"]
 ]
