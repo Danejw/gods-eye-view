@@ -1,0 +1,84 @@
+{
+  "id": "hawaii-flood-zones",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "Hawaii FEMA flood hazard zones",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Statewide FEMA flood hazard polygons. Zoom in to load mapped risk classifications. Informational only; confirm with official FEMA maps.",
+  "icon": "≈",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Hazards/MapServer/6",
+    "query": {
+      "outFields": "fld_zone,zone_subty,sfha_tf"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 12000,
+      "sample": [
+        -157.87,
+        21.28,
+        -157.84,
+        21.3
+      ]
+    },
+    "cacheSeconds": 3600,
+    "maxBytes": 8388608,
+    "maxFeatures": 2000,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#51a0e8",
+    "label": "fld_zone",
+    "fields": [
+      "zone_subty",
+      "sfha_tf"
+    ],
+    "colorBy": {
+      "field": "fld_zone",
+      "colors": {
+        "A": "#fab219",
+        "AE": "#fab219",
+        "AH": "#fab219",
+        "AO": "#fab219",
+        "V": "#d03b3b",
+        "VE": "#d03b3b",
+        "X": "#3987e5",
+        "D": "#a0aec0"
+      },
+      "labels": {
+        "A": "A / AE / AH / AO",
+        "AE": "A / AE / AH / AO",
+        "AH": "A / AE / AH / AO",
+        "AO": "A / AE / AH / AO",
+        "V": "V / VE",
+        "VE": "V / VE",
+        "X": "Zone X",
+        "D": "Zone D"
+      }
+    }
+  },
+  "licence": {
+    "name": "FEMA data; Hawaii service terms (operator review required)",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/ca97a1b179ff40faaa11bcc6b945dd6e/info/metadata/metadata.xml?format=default&output=html",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "FEMA; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Hazards/MapServer/6"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

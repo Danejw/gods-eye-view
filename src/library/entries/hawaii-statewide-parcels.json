@@ -1,0 +1,61 @@
+{
+  "id": "hawaii-statewide-parcels",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Hawaii statewide TMK property parcels",
+  "provider": "Hawaii Statewide GIS",
+  "description": "County tax map key parcel polygons across the main Hawaiian Islands. Zoom in to load parcels. Boundaries are visual references, not legal surveys.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/25",
+    "query": {
+      "outFields": "tmk_txt,county,gisacres"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 4000,
+      "sample": [
+        -157.88,
+        21.3,
+        -157.87,
+        21.31
+      ]
+    },
+    "cacheSeconds": 3600,
+    "maxBytes": 8388608,
+    "maxFeatures": 2000,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#38bdf8",
+    "label": "tmk_txt",
+    "fields": [
+      "county",
+      "gisacres"
+    ]
+  },
+  "licence": {
+    "name": "Hawaii Statewide GIS public-domain notice; service terms (operator review required)",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/579b8dcb7a8e44c1af201e1b3cdf655f/info/metadata/metadata.xml?format=default&output=html",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Counties of Hawaii, Honolulu, Kauai and Maui; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/25"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

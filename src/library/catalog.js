@@ -35,6 +35,10 @@ import grandForksNd from './entries/grand-forks-nd.json' with { type: 'json' };
 import gsiJapanMap from './entries/gsi-japan-map.json' with { type: 'json' };
 import gsiJapanPhoto from './entries/gsi-japan-photo.json' with { type: 'json' };
 import gvpHoloceneVolcanoes from './entries/gvp-holocene-volcanoes.json' with { type: 'json' };
+import hawaiiFloodZones from './entries/hawaii-flood-zones.json' with { type: 'json' };
+import hawaiiLandUseDistricts from './entries/hawaii-land-use-districts.json' with { type: 'json' };
+import hawaiiStatewideParcels from './entries/hawaii-statewide-parcels.json' with { type: 'json' };
+import hawaiiTsunamiZones from './entries/hawaii-tsunami-zones.json' with { type: 'json' };
 import iaStatewideImagery from './entries/ia-statewide-imagery.json' with { type: 'json' };
 import idStatewideImagery from './entries/id-statewide-imagery.json' with { type: 'json' };
 import ignOrthophotosFrance from './entries/ign-orthophotos-france.json' with { type: 'json' };
@@ -134,6 +138,10 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   gsiJapanMap,
   gsiJapanPhoto,
   gvpHoloceneVolcanoes,
+  hawaiiFloodZones,
+  hawaiiLandUseDistricts,
+  hawaiiStatewideParcels,
+  hawaiiTsunamiZones,
   iaStatewideImagery,
   idStatewideImagery,
   ignOrthophotosFrance,

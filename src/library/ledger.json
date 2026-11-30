@@ -91,5 +91,9 @@
   ["kartverket-topo", "2h"],
   ["kartverket-toporaster", "2i"],
   ["mapterhorn-terrain", "2j"],
-  ["amsterdam-traffic-cameras", "2k"]
+  ["amsterdam-traffic-cameras", "2k"],
+  ["hawaii-flood-zones", "2l"],
+  ["hawaii-land-use-districts", "2m"],
+  ["hawaii-statewide-parcels", "2n"],
+  ["hawaii-tsunami-zones", "2o"]
 ]
