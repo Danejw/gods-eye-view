@@ -1,0 +1,60 @@
+{
+  "id": "hawaii-sea-level-rise-1-1ft",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "Hawaii sea level rise exposure (1.1 ft)",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Modeled 1.1-foot sea-level-rise exposure combining chronic coastal hazards where modeled. Scenario, not a dated forecast; Hawaii, Molokai and Lanai use passive flooding only. Not for emergency decisions.",
+  "icon": "≈",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Climate/MapServer/43",
+    "query": {
+      "outFields": "id"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -157.95,
+        21.27,
+        -157.84,
+        21.36
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 250
+  },
+  "display": {
+    "color": "#f59e0b",
+    "label": "id",
+    "fields": []
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Climate/MapServer/43/metadata?f=html&format=default",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "UH SOEST Coastal Geology Group; PacIOOS; Tetra Tech, Inc.",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Climate/MapServer/43"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

@@ -1,0 +1,63 @@
+{
+  "id": "hawaii-wetlands",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "Hawaii National Wetlands Inventory",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Mapped wetland types and acreage from the National Wetlands Inventory. Some wetland types are omitted; this is not a jurisdictional determination.",
+  "icon": "≈",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Terrestrial/MapServer/39",
+    "query": {
+      "outFields": "wetland_type,attribute,acres"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -157.95,
+        21.27,
+        -157.84,
+        21.36
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 250
+  },
+  "display": {
+    "color": "#27b6a5",
+    "label": "wetland_type",
+    "fields": [
+      "attribute",
+      "acres"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Terrestrial/MapServer/39/metadata?f=html&format=default",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "U.S. Fish and Wildlife Service; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Terrestrial/MapServer/39"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

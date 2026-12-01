@@ -1,0 +1,63 @@
+{
+  "id": "hawaii-watersheds",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "Hawaii surface water watersheds",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Surface-water hydrologic units for the eight major Hawaiian islands; boundaries revised in 2024. Includes watershed names and area.",
+  "icon": "≈",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/FreshWater/MapServer/8",
+    "query": {
+      "outFields": "wuname,name_hwn,area_sqmi"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -157.95,
+        21.33,
+        -157.83,
+        21.43
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 100
+  },
+  "display": {
+    "color": "#38bdf8",
+    "label": "wuname",
+    "fields": [
+      "name_hwn",
+      "area_sqmi"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/FreshWater/MapServer/8/metadata?f=html&format=default",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "DLNR Commission on Water Resource Management; USDA Natural Resources Conservation Service; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/FreshWater/MapServer/8"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}
