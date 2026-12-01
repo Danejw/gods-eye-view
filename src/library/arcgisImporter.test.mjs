@@ -44,7 +44,7 @@ test('ArcGIS URLs accept REST directories and layers, not credentials, operation
   assert.equal(arcgisImportUrl(layer + '/?f=pjson'), layer);
   for (const url of ['http://gis.example.org/arcgis/rest/services', layer + '?token=secret',
     layer + '/query', 'https://127.0.0.1/arcgis/rest/services',
-    'https://machine.local/arcgis/rest/services', service.replace('MapServer', 'ImageServer')])
+    'https://machine.local/arcgis/rest/services', service.replace('MapServer', 'ImageServer') + '/exportImage'])
     assert.throws(() => arcgisImportUrl(url));
 });
 
@@ -52,7 +52,8 @@ test('directory, folder, service and direct layer discovery do not crawl childre
   const calls = [];
   const fetchImpl = fixture(50, calls);
   const directory = await discoverArcgis(root, { fetchImpl });
-  assert.deepEqual(directory.children.map(c => c.url), [root + '/Land']);
+  assert.deepEqual(directory.children.map(c => c.url), [root + '/Land', root + '/Imagery/ImageServer']);
+  assert.ok(directory.children.every(c => c.supported));
   assert.equal(calls.length, 1);
   const folder = await discoverArcgis(directory.children[0].url, { fetchImpl });
   assert.equal(folder.children[0].url, service);
@@ -91,4 +92,80 @@ test('unsupported query formats and unsuccessful requests do not produce manifes
     fetchImpl: async () => json({ ...metadata, supportedQueryFormats: 'JSON' }),
   }), /GeoJSON/);
   await assert.rejects(discoverArcgis(root, { fetchImpl: async () => new Response('', { status: 403 }) }), /HTTP 403/);
+});
+
+test('directory discovery shows unsupported services and does not drop imagery', async () => {
+  const result = await discoverArcgis(root + '/Utilities', { fetchImpl: async () => json({
+    services: [{ name: 'Utilities/Geometry', type: 'GeometryServer' },
+      { name: 'Utilities/Analysis', type: 'GPServer' },
+      { name: 'Historic', type: 'ImageServer' }],
+  }) });
+  assert.deepEqual(result.children.map(c => [c.kind, c.supported]), [
+    ['GeometryServer', false], ['GPServer', false], ['ImageServer', true],
+  ]);
+  assert.equal(result.children[2].url, root + '/Utilities/Historic/ImageServer');
+  const empty = await discoverArcgis(root + '/Geocoding', { fetchImpl: async () => json({ services: [], folders: [] }) });
+  assert.deepEqual(empty.children, []);
+});
+
+const imageUrl = root + '/Historic/Map1881/ImageServer';
+const imageMetadata = { name: 'Map 1881', capabilities: 'Image,Metadata',
+  fullExtent: metadata.extent, copyrightText: 'Historical map provider' };
+const png = new Uint8Array(24);
+png.set([137, 80, 78, 71, 13, 10, 26, 10]);
+
+test('ImageServer discovery and import reuse the bounded imagery tile format', async () => {
+  const calls = [];
+  const fetchImpl = async target => {
+    const url = new URL(target);
+    calls.push(url);
+    if (url.pathname.endsWith('/exportImage')) {
+      assert.equal(url.searchParams.get('bboxSR'), '3857');
+      assert.equal(url.searchParams.get('imageSR'), '3857');
+      assert.equal(url.searchParams.get('size'), '256,256');
+      assert.equal(url.searchParams.get('f'), 'image');
+      assert.equal(url.searchParams.get('format'), 'png32');
+      assert.ok(url.searchParams.get('bbox').split(',').every(v => Number.isFinite(Number(v))));
+      return new Response(png);
+    }
+    return json(imageMetadata);
+  };
+  const found = await discoverArcgis(imageUrl, { fetchImpl });
+  assert.equal(found.layers[0].supported, true);
+  assert.equal(found.layers[0].kind, 'Imagery');
+  const entry = await inspectArcgisLayer(imageUrl, { id: 'session-arcgis-2', fetchImpl });
+  assert.equal(entry.kind, 'tiles');
+  assert.equal(entry.source.format, 'bbox');
+  assert.equal(entry.source.bounded, true);
+  assert.equal(entry.source.fetch, 'browser-direct');
+  assert.match(entry.source.url, /exportImage\?bbox=\{bbox-epsg-3857\}/);
+  assert.equal(entry.attribution.url, imageUrl);
+  assert.equal(calls.length, 3);
+});
+
+test('native imagery extents may be reprojected by the service, never follow returned href', async () => {
+  let extentProbe = false;
+  const entry = await inspectArcgisLayer(imageUrl, { id: 'session-arcgis-3', fetchImpl: async target => {
+    const url = new URL(target);
+    assert.equal(url.origin, 'https://gis.example.org');
+    if (url.pathname.endsWith('/exportImage')) {
+      if (url.searchParams.get('f') === 'json') {
+        extentProbe = true;
+        assert.equal(url.searchParams.get('imageSR'), '4326');
+        return json({ extent: metadata.extent, href: 'https://untrusted.example.org/image.png' });
+      }
+      return new Response(png);
+    }
+    return json({ ...imageMetadata, fullExtent: {
+      xmin: 1, ymin: 2, xmax: 1000, ymax: 2000, spatialReference: { wkid: 26904 },
+    } });
+  } });
+  assert.ok(extentProbe);
+  assert.equal(entry.kind, 'tiles');
+});
+
+test('ImageServer HTTP 200 error bodies are not accepted as imagery', async () => {
+  await assert.rejects(inspectArcgisLayer(imageUrl, { id: 'session-arcgis-4', fetchImpl: async target =>
+    target.includes('/exportImage?') ? json({ error: { code: 400 } }) : json(imageMetadata),
+  }), /supported PNG/);
 });

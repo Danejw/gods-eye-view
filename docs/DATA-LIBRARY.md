@@ -238,11 +238,11 @@ Set `source.view.adaptive: true` for regional ArcGIS datasets that need a wider 
 
 In a local loopback instance (localhost, 127.0.0.1 or ::1), or an instance that does not require a server-approved catalog, open
 Browse data library, choose Import ArcGIS source, paste a public HTTPS ArcGIS
-REST directory, folder, MapServer, FeatureServer or numbered layer URL, and
-discover its contents. Browse a folder/service, select vector layers, review
+REST directory, folder, MapServer, FeatureServer, ImageServer or numbered layer URL, and
+discover its contents. Browse folders and services with Back navigation; all advertised service types remain visible, but unsupported ones cannot be imported. Select vector layers or compatible ImageServer imagery, review
 provider terms, and add them. The importer probes selected layers, creates
 validated manifests in memory and uses the existing library renderer. Use the
 normal layer controls to zoom, toggle or remove them. Imports do not enter
 the static catalog, ledger, browser storage or share links and disappear on
-reload. Keyed, non-GeoJSON, unsupported and CORS-blocked services cannot be
+reload. ImageServer imports use the existing bounded Web Mercator tile renderer after a PNG export probe. Keyed, non-GeoJSON vector, unsupported and CORS-blocked services cannot be
 imported; the importer never sends arbitrary URLs through the server proxy.

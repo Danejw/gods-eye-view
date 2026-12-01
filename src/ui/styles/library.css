@@ -352,3 +352,5 @@ body:is(.ui-clean-view, .recording-mode) .data-library-dialog {
 .data-library-importer-results a { margin-inline-start: auto; color: var(--accent); }
 
 .data-library-importer-layer { display: flex; gap: 8px; align-items: center; }
+
+.data-library-importer-layer > button { flex: 1; min-width: 0; white-space: normal; }

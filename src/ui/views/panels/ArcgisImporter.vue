@@ -8,6 +8,7 @@ const props = defineProps({ controls: { type: Object, required: true } });
 const open = ref(false);
 const url = ref('');
 const result = ref(null);
+const history = ref([]);
 const selected = ref([]);
 const accepted = ref(false);
 const busy = ref(false);
@@ -18,6 +19,7 @@ const selectedCount = computed(() => selected.value.length);
 
 function changeUrl(event) {
   url.value = event.target.value;
+  if (result.value) history.value.push(result.value);
   result.value = null;
   selected.value = [];
   accepted.value = false;
@@ -29,10 +31,22 @@ function toggle(layer, checked) {
     ? [...new Set([...selected.value, layer.url])]
     : selected.value.filter(value => value !== layer.url);
 }
+function back() {
+  if (busy.value || !history.value.length) return;
+  result.value = history.value.pop();
+  url.value = result.value.url;
+  selected.value = [];
+  accepted.value = false;
+  failures.value = [];
+  message.value = result.value.children.length || result.value.layers.length
+    ? '' : t('This directory contains no publicly listed services.');
+}
 async function discover(target = url.value) {
   request?.abort();
   const current = new AbortController();
   request = current;
+  const previous = result.value;
+  if (previous && previous.url !== target) history.value.push(previous);
   url.value = target;
   result.value = null;
   selected.value = [];
@@ -46,7 +60,7 @@ async function discover(target = url.value) {
     result.value = found;
     url.value = found.url;
     if (!found.children.length && !found.layers.length)
-      message.value = t('No supported services or layers found.');
+      message.value = t('This directory contains no publicly listed services.');
   } catch (error) {
     if (!current.signal.aborted) message.value = String(error?.message || error);
   } finally {
@@ -100,13 +114,18 @@ onBeforeUnmount(() => request?.abort());
           {{ t('Discover') }}
         </UiButton>
       </form>
+      <UiButton v-if="history.length" variant="action" :disabled="busy" @click="back">
+        {{ t('Back') }}
+      </UiButton>
       <p v-if="busy" role="status">{{ t('Working…') }}</p>
       <template v-if="result">
         <div v-if="result.children.length" class="data-library-importer-results">
-          <UiButton v-for="child in result.children" :key="child.url" variant="action"
-            :disabled="busy" @click="discover(child.url)">
-            {{ child.name }} · {{ child.kind }}
-          </UiButton>
+          <div v-for="child in result.children" :key="child.url" class="data-library-importer-layer">
+            <UiButton variant="action" :disabled="busy || !child.supported" @click="discover(child.url)">
+              {{ child.name }} · {{ child.kind }}{{ child.supported ? '' : ' · ' + t('Unsupported') }}
+            </UiButton>
+            <a :href="child.url" target="_blank" rel="noopener noreferrer">{{ t('Source') }}</a>
+          </div>
         </div>
         <div v-if="result.layers.length" class="data-library-importer-results">
           <div v-for="layer in result.layers" :key="layer.url" class="data-library-importer-layer">
@@ -114,7 +133,7 @@ onBeforeUnmount(() => request?.abort());
               :model-value="selected.includes(layer.url)"
               :input-attrs="{ disabled: busy || !layer.supported }"
               @update:model-value="toggle(layer, $event)">
-              <span>{{ layer.name }}{{ layer.supported ? '' : ' · ' + t('Unsupported') }}</span>
+              <span>{{ layer.name }}{{ layer.kind ? ' · ' + layer.kind : '' }}{{ layer.supported ? '' : ' · ' + t('Unsupported') }}</span>
             </UiCheckbox>
             <a :href="layer.url" target="_blank" rel="noopener noreferrer">{{ t('Source') }}</a>
           </div>

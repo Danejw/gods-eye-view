@@ -165,7 +165,7 @@ export function createDataLibrary({
         onRemove,
       });
     return createLibraryTileLayer(entry, {
-      source,
+      source: layerSource,
       getTileset,
       mapStackController,
       requestRender,
@@ -452,9 +452,10 @@ export function createDataLibrary({
     if (!acceptedTerms) throw new Error('Review and accept the provider terms first.');
     const key = arcgisImportKey(url);
     if (!key) throw new Error('Invalid ArcGIS layer URL.');
-    if (entries.some(e => e.source.format === 'arcgis' && arcgisImportKey(e.source.url) === key))
+    const entryKey = e => arcgisImportKey(e.source.url.replace(/\/exportImage\?.*$/i, ''));
+    if (entries.some(e => entryKey(e) === key))
       throw new Error('This source is already in the built-in Data Library. Use its existing entry.');
-    if (importing.has(key) || [...temporary.values()].some(e => arcgisImportKey(e.source.url) === key))
+    if (importing.has(key) || [...temporary.values()].some(e => entryKey(e) === key))
       throw new Error('This layer is already imported or being imported.');
     if (selection.added.length + temporary.size + importing.size >= MAX_SELECTED)
       throw new Error('The Data Library is full. Remove a layer first.');
