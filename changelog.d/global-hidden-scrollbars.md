@@ -1,0 +1,1 @@
+- Hide native scrollbars throughout the application while preserving scrollable overflow and input behavior.
