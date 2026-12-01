@@ -1,0 +1,81 @@
+{
+  "id": "hawaii-conservation-subzones",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "Hawaii conservation district subzones",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Conservation subzone boundaries from 2011; attributes revised in 2024. Confirm current boundaries and applicable rules with DLNR and the Land Use Commission.",
+  "icon": "≈",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/1",
+    "query": {
+      "outFields": "condist,marine"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -157.95,
+        21.33,
+        -157.83,
+        21.43
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 250
+  },
+  "display": {
+    "color": "#94a3b8",
+    "label": "condist",
+    "fields": [
+      "marine"
+    ],
+    "colorBy": {
+      "field": "condist",
+      "colors": {
+        "C": "#94a3b8",
+        "G": "#64bf72",
+        "L": "#e6a83b",
+        "P": "#d55181",
+        "R": "#3987e5",
+        "SS": "#008300"
+      },
+      "labels": {
+        "C": "Undesignated",
+        "G": "General",
+        "L": "Limited",
+        "P": "Protective",
+        "R": "Resource",
+        "SS": "Special"
+      }
+    }
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/1/metadata?f=html&format=default",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "State Land Use Commission; DLNR Division of Forestry and Wildlife; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/1"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

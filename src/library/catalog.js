@@ -35,6 +35,35 @@ import grandForksNd from './entries/grand-forks-nd.json' with { type: 'json' };
 import gsiJapanMap from './entries/gsi-japan-map.json' with { type: 'json' };
 import gsiJapanPhoto from './entries/gsi-japan-photo.json' with { type: 'json' };
 import gvpHoloceneVolcanoes from './entries/gvp-holocene-volcanoes.json' with { type: 'json' };
+import hawaiiAhupuaa from './entries/hawaii-ahupuaa.json' with { type: 'json' };
+import hawaiiAirports from './entries/hawaii-airports.json' with { type: 'json' };
+import hawaiiCensusBlockGroups2020 from './entries/hawaii-census-block-groups-2020.json' with { type: 'json' };
+import hawaiiCensusTracts2020 from './entries/hawaii-census-tracts-2020.json' with { type: 'json' };
+import hawaiiCommercialHarbors from './entries/hawaii-commercial-harbors.json' with { type: 'json' };
+import hawaiiConservationSubzones from './entries/hawaii-conservation-subzones.json' with { type: 'json' };
+import hawaiiCriticalHabitat from './entries/hawaii-critical-habitat.json' with { type: 'json' };
+import hawaiiEnergyProjects from './entries/hawaii-energy-projects.json' with { type: 'json' };
+import hawaiiFloodZones from './entries/hawaii-flood-zones.json' with { type: 'json' };
+import hawaiiGovernmentLands from './entries/hawaii-government-lands.json' with { type: 'json' };
+import hawaiiHawaiianHomeLands from './entries/hawaii-hawaiian-home-lands.json' with { type: 'json' };
+import hawaiiHpmsRoads from './entries/hawaii-hpms-roads.json' with { type: 'json' };
+import hawaiiLandUseDistricts from './entries/hawaii-land-use-districts.json' with { type: 'json' };
+import hawaiiOceanDepth from './entries/hawaii-ocean-depth.json' with { type: 'json' };
+import hawaiiPublicSchools from './entries/hawaii-public-schools.json' with { type: 'json' };
+import hawaiiSeaLevelRise05ft from './entries/hawaii-sea-level-rise-0-5ft.json' with { type: 'json' };
+import hawaiiSeaLevelRise11ft from './entries/hawaii-sea-level-rise-1-1ft.json' with { type: 'json' };
+import hawaiiSeaLevelRise20ft from './entries/hawaii-sea-level-rise-2-0ft.json' with { type: 'json' };
+import hawaiiSeaLevelRise32ft from './entries/hawaii-sea-level-rise-3-2ft.json' with { type: 'json' };
+import hawaiiSoils from './entries/hawaii-soils.json' with { type: 'json' };
+import hawaiiStatewideParcels from './entries/hawaii-statewide-parcels.json' with { type: 'json' };
+import hawaiiTsunamiZones from './entries/hawaii-tsunami-zones.json' with { type: 'json' };
+import hawaiiWastewaterTreatmentPlants from './entries/hawaii-wastewater-treatment-plants.json' with { type: 'json' };
+import hawaiiWatersheds from './entries/hawaii-watersheds.json' with { type: 'json' };
+import hawaiiWetlands from './entries/hawaii-wetlands.json' with { type: 'json' };
+import hawaiiZoningHawaiiCounty from './entries/hawaii-zoning-hawaii-county.json' with { type: 'json' };
+import hawaiiZoningHonolulu from './entries/hawaii-zoning-honolulu.json' with { type: 'json' };
+import hawaiiZoningKauai from './entries/hawaii-zoning-kauai.json' with { type: 'json' };
+import hawaiiZoningMaui from './entries/hawaii-zoning-maui.json' with { type: 'json' };
 import iaStatewideImagery from './entries/ia-statewide-imagery.json' with { type: 'json' };
 import idStatewideImagery from './entries/id-statewide-imagery.json' with { type: 'json' };
 import ignOrthophotosFrance from './entries/ign-orthophotos-france.json' with { type: 'json' };
@@ -134,6 +163,35 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   gsiJapanMap,
   gsiJapanPhoto,
   gvpHoloceneVolcanoes,
+  hawaiiAhupuaa,
+  hawaiiAirports,
+  hawaiiCensusBlockGroups2020,
+  hawaiiCensusTracts2020,
+  hawaiiCommercialHarbors,
+  hawaiiConservationSubzones,
+  hawaiiCriticalHabitat,
+  hawaiiEnergyProjects,
+  hawaiiFloodZones,
+  hawaiiGovernmentLands,
+  hawaiiHawaiianHomeLands,
+  hawaiiHpmsRoads,
+  hawaiiLandUseDistricts,
+  hawaiiOceanDepth,
+  hawaiiPublicSchools,
+  hawaiiSeaLevelRise05ft,
+  hawaiiSeaLevelRise11ft,
+  hawaiiSeaLevelRise20ft,
+  hawaiiSeaLevelRise32ft,
+  hawaiiSoils,
+  hawaiiStatewideParcels,
+  hawaiiTsunamiZones,
+  hawaiiWastewaterTreatmentPlants,
+  hawaiiWatersheds,
+  hawaiiWetlands,
+  hawaiiZoningHawaiiCounty,
+  hawaiiZoningHonolulu,
+  hawaiiZoningKauai,
+  hawaiiZoningMaui,
   iaStatewideImagery,
   idStatewideImagery,
   ignOrthophotosFrance,

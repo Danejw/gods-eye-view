@@ -258,7 +258,7 @@ async function probeEntry(entry) {
             entry.source.query,
             0,
             // Some huge view services refuse a page smaller than their own.
-            entry.source.view ? 2000 : 100,
+            entry.source.pageSize ?? (entry.source.view ? 2000 : 100),
             // A view-bounded layer is probed over its sample area.
             entry.source.view?.sample ?? null,
           )

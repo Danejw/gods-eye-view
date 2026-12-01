@@ -1,0 +1,63 @@
+{
+  "id": "hawaii-census-tracts-2020",
+  "kind": "dataset",
+  "family": "demographics",
+  "title": "Hawaii 2020 census tracts and population",
+  "provider": "Hawaii Statewide GIS",
+  "description": "2020 Census tract boundaries and resident population, clipped to the main islands. Historical counts, not current population estimates.",
+  "icon": "◉",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Census/MapServer/31",
+    "query": {
+      "outFields": "tractname,pop20,geoid20"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -157.95,
+        21.33,
+        -157.83,
+        21.43
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 250
+  },
+  "display": {
+    "color": "#a78bfa",
+    "label": "tractname",
+    "fields": [
+      "pop20",
+      "geoid20"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Census/MapServer/31/metadata?f=html&format=default",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "U.S. Census Bureau; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Census/MapServer/31"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

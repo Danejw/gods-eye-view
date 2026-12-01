@@ -1,0 +1,62 @@
+{
+  "id": "hawaii-zoning-kauai",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Kauai County zoning",
+  "provider": "Hawaii Statewide GIS",
+  "description": "County zoning, September 2023 state snapshot. Verify current zoning with the county.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.31,
+      21.78,
+      -159.25,
+      22.3
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/29",
+    "query": {
+      "outFields": "zoning,description"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -159.39,
+        21.96,
+        -159.35,
+        22
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 500
+  },
+  "display": {
+    "color": "#c084fc",
+    "label": "zoning",
+    "fields": [
+      "description"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/29",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Kauai GIS; Kauai Planning Department; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/29"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

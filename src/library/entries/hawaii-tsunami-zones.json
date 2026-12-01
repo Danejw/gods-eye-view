@@ -1,0 +1,63 @@
+{
+  "id": "hawaii-tsunami-zones",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "Hawaii tsunami evacuation zones",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Mapped tsunami evacuation areas for the main Hawaiian Islands. Informational only; follow official emergency management instructions.",
+  "icon": "≈",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Hazards/MapServer/2",
+    "query": {
+      "outFields": "mapname,island,zone_desc"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -157.85,
+        21.27,
+        -157.82,
+        21.29
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 3600,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 500
+  },
+  "display": {
+    "color": "#ff5500",
+    "label": "mapname",
+    "fields": [
+      "island",
+      "zone_desc"
+    ]
+  },
+  "licence": {
+    "name": "Hawaii Statewide GIS public-domain notice; service terms (operator review required)",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/db829ab4b17a44649eadf0db0f7379ab/info/metadata/metadata.xml?format=default&output=html",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Counties of Hawaii, Honolulu, Kauai and Maui; Hawaii Statewide GIS Program; PDC",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Hazards/MapServer/2"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

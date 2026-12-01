@@ -1,0 +1,79 @@
+{
+  "id": "hawaii-ocean-depth",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "Hawaii ocean depth zones (1,000 m intervals)",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Coarse ocean-depth polygons around the main islands in 1,000-meter bands. Intended for visual reference only, not navigation or detailed seabed analysis.",
+  "icon": "≈",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -162,
+      16.5,
+      -151.5,
+      25
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Elevation/MapServer/9",
+    "query": {
+      "outFields": "depth"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -158.2,
+        20.9,
+        -157.6,
+        21.15
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 50
+  },
+  "display": {
+    "color": "#3987e5",
+    "label": "depth",
+    "fields": [],
+    "colorBy": {
+      "field": "depth",
+      "colors": {
+        "1000": "#cdeeea",
+        "2000": "#a7d9ef",
+        "3000": "#7cb9e7",
+        "4000": "#5098db",
+        "5000": "#2f6dbb",
+        "6000": "#194584"
+      },
+      "labels": {
+        "1000": "0–1,000 m",
+        "2000": "1,001–2,000 m",
+        "3000": "2,001–3,000 m",
+        "4000": "3,001–4,000 m",
+        "5000": "4,001–5,000 m",
+        "6000": "5,001–6,000 m"
+      }
+    }
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Elevation/MapServer/9/metadata?f=html&format=default",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Elevation/MapServer/9"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

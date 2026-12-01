@@ -1,0 +1,78 @@
+{
+  "id": "hawaii-land-use-districts",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Hawaii state land use districts",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Agricultural, conservation, rural and urban districts. Informational boundaries only; consult the State Land Use Commission for official determinations.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/20",
+    "query": {
+      "outFields": "ludcode,island,acres"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -157.98,
+        21.34,
+        -157.91,
+        21.4
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 3600,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 500
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "ludcode",
+    "fields": [
+      "island",
+      "acres"
+    ],
+    "colorBy": {
+      "field": "ludcode",
+      "colors": {
+        "A": "#ffc23d",
+        "C": "#008300",
+        "R": "#3987e5",
+        "U": "#d55181"
+      },
+      "labels": {
+        "A": "Agricultural",
+        "C": "Conservation",
+        "R": "Rural",
+        "U": "Urban"
+      }
+    }
+  },
+  "licence": {
+    "name": "Hawaii Statewide GIS data; service terms (operator review required)",
+    "url": "https://planning.hawaii.gov/gis/download-gis-data-expanded/",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Hawaii State Land Use Commission; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/20"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

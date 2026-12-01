@@ -42,6 +42,40 @@ const VIEW_DEBOUNCE_MS = 450;
 const VIEW_HALF_PER_METRE = 0.5;
 const VIEW_MIN_HALF_DEG = 0.003;
 const VIEW_MAX_HALF_DEG = 0.05;
+// A modest overscan (44% more area for a square window), with an exact-view
+// fallback for dense services. Keep only a few previously visited regions.
+const VIEW_BUFFER = 0.1;
+const VIEW_CACHE_LIMIT = 4;
+const VIEW_RETRY_DELAYS = [1000, 2000, 4000];
+const VIEW_REQUEST_TIMEOUT_MS = 30_000;
+
+function containsView(outer, inner) {
+  return (
+    outer[0] <= inner[0] && outer[1] <= inner[1] &&
+    outer[2] >= inner[2] && outer[3] >= inner[3]
+  );
+}
+
+function bufferedView(box) {
+  const dx = (box[2] - box[0]) * VIEW_BUFFER;
+  const dy = (box[3] - box[1]) * VIEW_BUFFER;
+  return [
+    Math.max(-180, box[0] - dx),
+    Math.max(-90, box[1] - dy),
+    Math.min(180, box[2] + dx),
+    Math.min(90, box[3] + dy),
+  ];
+}
+
+// Match the ArcGIS query's six-decimal coordinate precision. Round outwards
+// so the cached rectangle never claims more coverage than was requested.
+function queryBox(box) {
+  return box.map((value, i) =>
+    (i < 2 ? Math.floor(value * 1e6) : Math.ceil(value * 1e6)) / 1e6,
+  );
+}
+
+const viewKey = (box) => box.map((value) => value.toFixed(6)).join(',');
 
 /**
  * The row's chips. Unlike other layers' row controls they stay visible while
@@ -676,7 +710,7 @@ export function createLibraryTileLayer(
  * fill the ground (and Google 3D tiles) without an outline, lines drape,
  * and points are small dots on the ground.
  * @param {object} entry Validated dataset entry with `source.view`.
- * @param {{ source: object, onZoom?: Function|null, onRemove?: Function|null, requestRender?: (reason: string) => void, debounceMs?: number }} options
+ * @param {{ source: object, onZoom?: Function|null, onRemove?: Function|null, requestRender?: (reason: string) => void, debounceMs?: number, now?: () => number, retryDelays?: number[] }} options
  */
 export function createLibraryViewLayer(
   entry,
@@ -686,10 +720,12 @@ export function createLibraryViewLayer(
     onRemove = null,
     requestRender = () => {},
     debounceMs = VIEW_DEBOUNCE_MS,
+    now = () => Date.now(),
+    retryDelays = VIEW_RETRY_DELAYS,
   },
 ) {
   const id = libraryLayerId(entry.id);
-  const { maxAltitudeM, sample } = entry.source.view;
+  const { maxAltitudeM, sample, adaptive = false } = entry.source.view;
   // Zoom lands on the sample area, low enough for the layer to load.
   const extent = {
     ...(sample
@@ -718,7 +754,15 @@ export function createLibraryViewLayer(
   let enabled = false;
   /** The sets drawing the current view's features, or null. */
   let drawn = null;
-  let builds = 0;
+  // Preserve one draw set per geometry kind; the renderer keeps its old
+  // ground host visible until replacement primitives are ready.
+  const cache = new Map();
+  const arcgis = entry.source.format === 'arcgis';
+  const ttlMs = entry.source.cacheSeconds * 1000;
+  let loaded = null;
+  let pending = null;
+  let retryKey = null;
+  let retryCount = 0;
   let controller = null;
   let timer = null;
   let removeMoveEnd = null;
@@ -735,6 +779,7 @@ export function createLibraryViewLayer(
   function abort() {
     controller?.abort();
     controller = null;
+    pending = null;
   }
 
   function disposeSets(sets) {
@@ -751,20 +796,23 @@ export function createLibraryViewLayer(
     disposeSets(drawn);
     drawn = null;
     loadedKey = null;
+    loaded = null;
     count = 0;
     truncated = false;
     legendCounts = null;
   }
 
-  /** The sets for one view's features, hidden until swapped in. */
+  /** Update persistent sets so Cesium can safely swap ready ground hosts. */
   function build(features) {
     const draw = drawOf(viewer);
-    const prefix = `${id}:view:${++builds}`;
-    const sets = {};
+    const prefix = `${id}:view`;
+    const sets = drawn || {};
     try {
-      sets.fills = draw.shapes({ id: `${prefix}:fills`, show: false });
-      sets.lines = draw.lines({ id: `${prefix}:lines`, show: false });
-      sets.dots = draw.points({ id: `${prefix}:dots`, show: false });
+      if (!drawn) {
+        sets.fills = draw.shapes({ id: `${prefix}:fills`, show: true });
+        sets.lines = draw.lines({ id: `${prefix}:lines`, show: true });
+        sets.dots = draw.points({ id: `${prefix}:dots`, show: true });
+      }
       const fills = [];
       const lines = [];
       const dots = [];
@@ -820,7 +868,7 @@ export function createLibraryViewLayer(
       sets.lines.set(lines);
       sets.dots.set(dots);
     } catch (caught) {
-      disposeSets(sets);
+      if (!drawn) disposeSets(sets);
       throw caught;
     }
     return sets;
@@ -836,10 +884,10 @@ export function createLibraryViewLayer(
     if (!target) return null;
     const { lon, lat } = toLonLatH(target);
     const halfLat = Math.min(
-      VIEW_MAX_HALF_DEG,
+      adaptive ? 3 : VIEW_MAX_HALF_DEG,
       Math.max(
         VIEW_MIN_HALF_DEG,
-        (pose.height * VIEW_HALF_PER_METRE) / 111_320,
+        (pose.height * (adaptive ? 1 : VIEW_HALF_PER_METRE)) / 111_320,
       ),
     );
     const halfLon = halfLat / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
@@ -852,13 +900,72 @@ export function createLibraryViewLayer(
         Math.min(box[2], visible.east),
         Math.min(box[3], visible.north),
       ];
+    if (adaptive && entry.coverage?.bbox) {
+      const [w, s, e, n] = entry.coverage.bbox;
+      box = [Math.max(w, box[0]), Math.max(s, box[1]),
+        Math.min(e, box[2]), Math.min(n, box[3])];
+    }
     // A view across the antimeridian or off the globe is skipped.
     return box[0] < box[2] && box[1] < box[3] && box[0] >= -180 && box[2] <= 180
       ? box
       : null;
   }
 
+  function remember(record) {
+    const key = viewKey(record.box);
+    cache.delete(key);
+    cache.set(key, record);
+    while (cache.size > VIEW_CACHE_LIMIT)
+      cache.delete(cache.keys().next().value);
+  }
+
+  function fresh(record) {
+    return now() - record.fetchedAt < ttlMs;
+  }
+
+  // A coarse overview cannot satisfy a finer request just because it covers it.
+  const detail = (height) => adaptive ? Math.floor(Math.log2(Math.max(300, height))) : 0;
+
+  function matches(record, box, key, level) {
+    return (
+      record && record.level === level && (!arcgis || fresh(record)) &&
+      (record.truncated || !arcgis
+        ? record.requestKey === key
+        : containsView(record.box, box))
+    );
+  }
+
+  function cachedView(box, key, level) {
+    if (drawn && matches(loaded, box, key, level)) return loaded;
+    if (!arcgis) return null;
+    for (const [id, record] of [...cache].reverse()) {
+      if (!fresh(record)) {
+        cache.delete(id);
+        continue;
+      }
+      if (matches(record, box, key, level)) {
+        remember(record);
+        return record;
+      }
+    }
+    return null;
+  }
+
+  function display(record) {
+    if (record !== loaded || !drawn) {
+      drawn = build(record.features);
+      count = record.features.length;
+      truncated = Boolean(record.truncated);
+      if (colorBy) legendCounts = countColorKeys(record.features);
+      lastUpdate = record.fetchedAt;
+      loaded = record;
+      loadedKey = arcgis ? viewKey(record.box) : record.requestKey;
+    }
+    error = null;
+  }
+
   async function refresh() {
+    clearTimeout(timer);
     timer = null;
     if (!enabled || !viewer) return;
     const camera = findCamera(viewer);
@@ -868,54 +975,140 @@ export function createLibraryViewLayer(
       tooHigh = true;
       abort();
       loading = false;
+      error = null;
+      retryKey = null;
+      retryCount = 0;
       clear();
       render();
       return;
     }
     tooHigh = false;
-    const box = viewBox(camera, pose);
-    if (!box) return;
-    const key = box.map((value) => value.toFixed(4)).join(',');
-    // Back on the view already drawn: a request for the view in between is
-    // obsolete and must not replace it.
-    if (key === loadedKey && drawn) {
-      // What is drawn is this view's, so an error from the view in between
-      // no longer applies.
-      if (controller || error) {
-        abort();
-        loading = false;
-        error = null;
-        render();
+    const view = viewBox(camera, pose);
+    if (!view) {
+      abort();
+      loading = false;
+      render();
+      return;
+    }
+    const box = arcgis ? queryBox(view) : view;
+    const key = arcgis
+      ? viewKey(box)
+      : box.map((value) => value.toFixed(4)).join(',');
+    if (retryKey !== key) {
+      retryKey = key;
+      retryCount = 0;
+    }
+    const level = detail(height);
+    const hit = cachedView(box, key, level);
+    if (hit) {
+      abort();
+      loading = false;
+      retryCount = 0;
+      try {
+        display(hit);
+      } catch (caught) {
+        error = localDatasetError(caught);
       }
+      render();
+      return;
+    }
+    // A request for the same view (or a buffered area covering the new
+    // view) stays in flight. Keep its latest desired view for a cap fallback.
+    if (
+      pending && pending.level === level &&
+      (pending.key === key ||
+        (arcgis && pending.buffered && containsView(pending.box, box)))
+    ) {
+      pending.view = box;
+      pending.key = key;
       return;
     }
     abort();
     const current = new AbortController();
     controller = current;
+    // A recent capped/oversized overscan warns us that this region is dense.
+    // Skip another speculative larger request while navigating inside it.
+    const dense =
+      arcgis &&
+      [...cache.values()].find(
+        (record) => fresh(record) && record.denseBox && containsView(record.denseBox, box),
+      );
+    const request = {
+      box: arcgis && !dense && !adaptive ? queryBox(bufferedView(box)) : box,
+      view: box,
+      key,
+      buffered: arcgis && !dense && !adaptive,
+      level,
+      denseBox: dense?.denseBox ?? null,
+    };
+    pending = request;
     loading = true;
     error = null;
+    render();
     try {
-      const result = await source.loadDataset(entry, {
-        signal: current.signal,
-        bbox: box,
-      });
+      const load = () =>
+        source.loadDataset(entry, {
+          signal: arcgis
+            ? AbortSignal.any([
+                current.signal,
+                AbortSignal.timeout(VIEW_REQUEST_TIMEOUT_MS),
+              ])
+            : current.signal,
+          bbox: request.box,
+        });
+      let result;
+      try {
+        result = await load();
+      } catch (caught) {
+        if (!request.buffered || caught?.code !== 'RESPONSE_TOO_LARGE')
+          throw caught;
+        // A larger response can hit the byte cap before it can be parsed.
+        // Treat that just like a truncated overscan.
+        result = { truncated: true };
+      }
       if (!enabled || current.signal.aborted) return;
-      const sets = build(result.features);
-      const previous = drawn;
-      drawn = sets;
-      for (const set of Object.values(sets)) set.show = true;
-      disposeSets(previous);
-      count = result.features.length;
-      truncated = result.truncated;
-      if (colorBy) legendCounts = countColorKeys(result.features);
-      lastUpdate = Date.now();
-      loadedKey = key;
+      // An incomplete overscan cannot prove coverage. Try the exact current
+      // view once rather than sacrificing visible features to the buffer.
+      if (request.buffered && result.truncated) {
+        request.denseBox = request.box;
+        request.box = request.view;
+        request.buffered = false;
+        result = await load();
+        if (!enabled || current.signal.aborted) return;
+      }
+      // Superseded requests were aborted above; only the active request
+      // may publish a result.
+      const record = {
+        box: request.box,
+        requestKey: request.key,
+        level: request.level,
+        denseBox: request.denseBox,
+        features: result.features,
+        truncated: Boolean(result.truncated),
+        fetchedAt: now(),
+      };
+      display(record);
+      if (arcgis) remember(record);
+      retryCount = 0;
     } catch (caught) {
       if (current.signal.aborted || caught?.name === 'AbortError') return;
       error = localDatasetError(caught);
+      // Keep the last successful geometry. Retry the current view a bounded
+      // number of times; camera movement or disable cancels the timer.
+      // Do not automatically repeat rejected client requests, rate limits,
+      // or an exact window that already exceeded the response cap.
+      const clientError = /^HTTP 4\d\d\b/.test(String(caught?.message ?? ''));
+      if (
+        arcgis && !clientError && caught?.code !== 'RESPONSE_TOO_LARGE' &&
+        timer === null && retryCount < retryDelays.length
+      ) {
+        const delay = retryDelays[retryCount++];
+        timer = setTimeout(() => void refresh(), delay);
+      }
     } finally {
       if (controller === current) {
         controller = null;
+        pending = null;
         loading = false;
       }
       render();
@@ -960,12 +1153,18 @@ export function createLibraryViewLayer(
       enabled = false;
       stop();
       clear();
+      cache.clear();
+      retryKey = null;
+      retryCount = 0;
       render();
     },
     async destroy() {
       enabled = false;
       stop();
       clear();
+      cache.clear();
+      retryKey = null;
+      retryCount = 0;
       viewer = null;
     },
     getStats() {
@@ -994,7 +1193,7 @@ export function createLibraryViewLayer(
       ),
     /** QA/test view of the current load. */
     getDiagnostics() {
-      return { loadedKey, count, tooHigh, loading };
+      return { loadedKey, count, tooHigh, loading, cachedViews: cache.size };
     },
   };
 }

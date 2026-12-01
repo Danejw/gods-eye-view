@@ -282,6 +282,7 @@ export function createLibraryBrowser({
     publish({
       open,
       ready: library.ready,
+      canImportArcgis: library.canImportArcgis === true,
       filter: { ...filter },
       shown: open
         ? sortLibraryRows(rows.filter((row) => libraryRowMatches(row, filter)))
@@ -333,6 +334,8 @@ export function createLibraryBrowser({
       filter.availableOnly = Boolean(value);
       present({ rowsChanged: false });
     },
+    discoverImport(url, options) { return library.discoverImport(url, options); },
+    importArcgis(url, options) { return library.importArcgis(url, options); },
     add(id) {
       Promise.resolve(library.add(id)).catch((error) =>
         console.warn(`[Library] ${id} failed:`, error),

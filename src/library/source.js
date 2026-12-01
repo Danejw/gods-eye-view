@@ -472,7 +472,7 @@ export function createLibrarySource({
       // so nearby views share one answer.
       let query = '';
       if (entry.source.view) {
-        const box = bbox && libraryViewBox(bbox);
+        const box = bbox && libraryViewBox(bbox, entry.source.view.adaptive === true);
         if (!box) return { features: [], truncated: false };
         query = `?bbox=${box.join(',')}`;
       }

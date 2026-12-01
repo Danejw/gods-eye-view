@@ -1,0 +1,63 @@
+{
+  "id": "hawaii-ahupuaa",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Hawaii ahupuaʻa boundaries",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Historic land divisions with names, moku and mokupuni. Consult source metadata for historical accuracy.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/HistoricCultural/MapServer/1",
+    "query": {
+      "outFields": "ahupuaa,moku,mokupuni"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -158,
+        21.44,
+        -157.93,
+        21.51
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 500
+  },
+  "display": {
+    "color": "#a78bfa",
+    "label": "ahupuaa",
+    "fields": [
+      "moku",
+      "mokupuni"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/HistoricCultural/MapServer/1",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Office of Hawaiian Affairs; DLNR State Historic Preservation Division; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/HistoricCultural/MapServer/1"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

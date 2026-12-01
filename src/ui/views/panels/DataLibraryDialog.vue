@@ -13,6 +13,7 @@ import {
 } from '../../libraryBrowser.js';
 import { useDataLibraryStore } from '../../stores/dataLibrary.js';
 import DataLibraryCard from './DataLibraryCard.vue';
+import ArcgisImporter from './ArcgisImporter.vue';
 
 // DATA LAYERS ▸ Browse data library, as src/ui/libraryBrowser.js presents it.
 // A modal `dialog[data-panel-surface]` (docs/panel-surfaces.md): this view
@@ -122,6 +123,7 @@ const resetLabel = computed(() =>
           )
         }}
       </p>
+      <ArcgisImporter v-if="view.open && view.canImportArcgis && controls" :controls="controls" />
       <div class="data-library-filters">
         <label class="data-library-field">
           <span>{{ t('Search') }}</span>

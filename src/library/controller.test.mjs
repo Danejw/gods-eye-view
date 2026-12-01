@@ -890,3 +890,64 @@ test("the library asks its catalog with the application's own fetch", async (t) 
     ['night-lights'],
   );
 });
+
+test('ArcGIS imports use the session catalog without storing selection or share tokens', async () => {
+  const layers = new Map();
+  const listeners = new Set();
+  const manager = {
+    layers,
+    registerLibraryLayer(module) { layers.set(module.id, { module, enabled: false }); },
+    async unregisterLibraryLayer(id) { return layers.delete(id); },
+    async setEnabled(id, enabled) {
+      layers.get(id).enabled = enabled;
+      for (const listener of listeners) listener({ type: 'visibility', layerId: id, enabled, origin: 'user' });
+    },
+    isEnabled: id => layers.get(id)?.enabled === true,
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+  };
+  const storage = memoryStorage();
+  const shareLink = shareLinkDouble();
+  const url = 'https://gis.example.org/arcgis/rest/services/Zoning/FeatureServer/0';
+  const fetchImpl = async target => {
+    const u = new URL(target);
+    const body = u.searchParams.has('returnCountOnly') ? { count: 5 }
+      : u.pathname.endsWith('/query') ? { type: 'FeatureCollection', features: [{
+          type: 'Feature', geometry: { type: 'Point', coordinates: [-158, 21] }, properties: { NAME: 'Test' },
+        }] }
+        : { name: 'Session test', geometryType: 'esriGeometryPoint', capabilities: 'Query',
+            supportedQueryFormats: 'GeoJSON', fields: [{ name: 'NAME', type: 'esriFieldTypeString' }] };
+    return new Response(JSON.stringify(body));
+  };
+  const library = createDataLibrary({ entries, ledger, dataManager: manager, services: {},
+    storage, shareLink, source: source({}), fetchImpl, initialHash: '' });
+  await library.start();
+  const saved = storage.store.get(LIBRARY_STORAGE_KEY);
+  const changes = shareLink.changes;
+  await assert.rejects(library.importArcgis(url), /terms/);
+  const imported = await library.importArcgis(url, { acceptedTerms: true });
+  assert.ok(manager.isEnabled(libraryLayerId(imported.id)));
+  assert.ok(library.list().some(row => row.entry.id === imported.id && row.added && row.on));
+  await assert.rejects(library.importArcgis(url, { acceptedTerms: true }), /already imported/);
+  await manager.setEnabled(libraryLayerId(imported.id), false);
+  assert.equal(storage.store.get(LIBRARY_STORAGE_KEY), saved);
+  assert.equal(shareLink.changes, changes);
+  assert.equal(shareLink.encode(), null);
+  assert.equal(await library.remove(imported.id), true);
+  assert.equal(library.list().some(row => row.entry.id === imported.id), false);
+  assert.equal(storage.store.get(LIBRARY_STORAGE_KEY), saved);
+  library.destroy();
+
+  const hosted = createDataLibrary({ entries, ledger, dataManager: manager, services: {},
+    storage, source: source({}), fetchImpl, requireCatalog: true, localSessionImports: false, initialHash: '' });
+  assert.equal(hosted.canImportArcgis, false);
+  await assert.rejects(hosted.importArcgis(url, { acceptedTerms: true }), /unavailable/);
+  hosted.destroy();
+
+  const local = createDataLibrary({ entries, ledger, dataManager: manager, services: {},
+    storage, source: source({}), fetchImpl, requireCatalog: true, localSessionImports: true, initialHash: '' });
+  assert.equal(local.canImportArcgis, true);
+  const result = await local.importArcgis(url, { acceptedTerms: true });
+  assert.ok(manager.isEnabled(libraryLayerId(result.id)));
+  assert.equal(await local.remove(result.id), true);
+  local.destroy();
+});

@@ -70,3 +70,15 @@
 @import './src/ui/styles/guide.css';
 @import './src/ui/styles/sonar.css';
 @import './src/ui/styles/hud-styles.css';
+
+/* Hide native scrollbars globally without changing scrollable overflow. */
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}

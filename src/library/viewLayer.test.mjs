@@ -94,8 +94,9 @@ test('below it, the layer loads the box around the view centre and reads PARTIAL
   const { viewer, drawn } = fakeViewer(t, { height: 2000 });
   await layer.init(viewer);
   await layer.enable(viewer);
-  assert.equal(calls.length, 1);
-  const [west, south, east, north] = calls[0];
+  assert.equal(calls.length, 2);
+  const [west, south, east, north] = calls[1];
+  assert.ok(calls[0][0] < west && calls[0][2] > east);
   // A window around the centre sized by height (±1 km here), not the
   // ±1° visible rectangle.
   assert.ok(north - south < 0.05 && north - south > 0.005, String(calls[0]));
@@ -110,9 +111,9 @@ test('below it, the layer loads the box around the view centre and reads PARTIAL
   const stats = layer.getStats();
   assert.equal(stats.count, 2);
   assert.equal(stats.partial, true);
-  // The same view does not refetch.
+  // The same partial view does not refetch until its cache expires.
   await layer.enable(viewer);
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
   assert.deepEqual(layer.getExtent(), {
     west: -77.04,
     south: 38.885,
@@ -169,6 +170,7 @@ test('returning to the drawn view clears an error from the view in between', asy
       },
     },
     debounceMs: 0,
+    retryDelays: [],
   });
   const env = fakeViewer(t, { height: 2000 });
   const { viewer } = env;
@@ -322,5 +324,182 @@ test('features draw as the GeoJSON loader drew them: rhumb edges and their own s
   assert.equal(line.widthPx, 5);
   assert.deepEqual(line.style.color.slice(0, 3), [0, 1, 0]);
   assert.ok(line.positions.length > 40);
+  await layer.destroy(viewer);
+});
+
+test('nearby ArcGIS pans reuse a complete buffer and distant revisits use cache', async (t) => {
+  const calls = [];
+  const layer = createLibraryViewLayer(entry, {
+    source: { loadDataset: async (_entry, { bbox }) => {
+      calls.push(bbox);
+      return { features: [polygon], truncated: false };
+    } },
+  });
+  const { viewer, drawn, moveTo } = fakeViewer(t, { height: 2000 });
+  await layer.init(viewer);
+  await layer.enable(viewer);
+  const [first] = drawn();
+  moveTo(-77.0295, 38.89);
+  await layer.enable(viewer);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(drawn(), [first]);
+  moveTo(-77.2, 38.95);
+  await layer.enable(viewer);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(drawn(), [first]);
+  moveTo(-77.03, 38.89);
+  await layer.enable(viewer);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(drawn(), [first]);
+  assert.equal(layer.getDiagnostics().cachedViews, 2);
+  await layer.destroy(viewer);
+});
+
+test('a capped overscan falls back to an exact view and does not claim adjacent coverage', async (t) => {
+  const calls = [];
+  const layer = createLibraryViewLayer(entry, {
+    source: { loadDataset: async (_entry, { bbox }) => {
+      calls.push(bbox);
+      return { features: [polygon], truncated: true };
+    } },
+  });
+  const { viewer, moveTo } = fakeViewer(t, { height: 2000 });
+  await layer.init(viewer);
+  await layer.enable(viewer);
+  assert.equal(calls.length, 2);
+  assert.equal(layer.getStats().partial, true);
+  moveTo(-77.0295, 38.89);
+  await layer.enable(viewer);
+  // This nearby dense view goes straight to an exact request.
+  assert.equal(calls.length, 3);
+  await layer.destroy(viewer);
+});
+
+test('an expired ArcGIS view is refreshed and a failed refresh retains the old drawing', async (t) => {
+  let time = 0;
+  let calls = 0;
+  const layer = createLibraryViewLayer(entry, {
+    now: () => time,
+    retryDelays: [],
+    source: { loadDataset: async () => {
+      calls += 1;
+      if (calls === 2) throw new Error('HTTP 503');
+      return { features: [polygon], truncated: false };
+    } },
+  });
+  const { viewer, drawn } = fakeViewer(t, { height: 2000 });
+  await layer.init(viewer);
+  await layer.enable(viewer);
+  const [first] = drawn();
+  time += entry.source.cacheSeconds * 1000 + 1;
+  await layer.enable(viewer);
+  assert.equal(calls.length, 2);
+  assert.ok(layer.getStats().error);
+  assert.equal(layer.getStats().count, 1);
+  assert.deepEqual(drawn(), [first]);
+  await layer.enable(viewer);
+  assert.equal(calls.length, 3);
+  assert.equal(layer.getStats().error, null);
+  assert.deepEqual(drawn(), [first]);
+  await layer.destroy(viewer);
+});
+
+test('repeated moves inside an outstanding buffered request do not cancel it', async (t) => {
+  let release;
+  let calls = 0;
+  let signal;
+  const layer = createLibraryViewLayer(entry, {
+    source: { loadDataset: async (_entry, options) => {
+      calls += 1;
+      signal = options.signal;
+      await new Promise((resolve) => { release = resolve; });
+      return { features: [polygon], truncated: false };
+    } },
+  });
+  const { viewer, moveTo } = fakeViewer(t, { height: 2000 });
+  await layer.init(viewer);
+  const first = layer.enable(viewer);
+  await new Promise((resolve) => setImmediate(resolve));
+  moveTo(-77.0295, 38.89);
+  await layer.enable(viewer);
+  assert.equal(calls, 1);
+  assert.equal(signal.aborted, false);
+  release();
+  await first;
+  assert.equal(layer.getStats().count, 1);
+  await layer.destroy(viewer);
+});
+
+test('an oversized buffered response retries the exact view once', async (t) => {
+  const calls = [];
+  const layer = createLibraryViewLayer(entry, {
+    source: { loadDataset: async (_entry, { bbox }) => {
+      calls.push(bbox);
+      if (calls.length === 1)
+        throw Object.assign(new Error('too large'), { code: 'RESPONSE_TOO_LARGE' });
+      return { features: [polygon], truncated: false };
+    } },
+  });
+  const { viewer } = fakeViewer(t, { height: 2000 });
+  await layer.init(viewer);
+  await layer.enable(viewer);
+  assert.equal(calls.length, 2);
+  assert.ok(calls[0][0] < calls[1][0] && calls[0][2] > calls[1][2]);
+  assert.equal(layer.getStats().count, 1);
+  assert.equal(layer.getStats().error, null);
+  await layer.destroy(viewer);
+});
+
+test('failed ArcGIS requests retry with a bounded delay, but client errors do not', async (t) => {
+  let calls = 0;
+  const layer = createLibraryViewLayer(entry, {
+    retryDelays: [1],
+    source: { loadDataset: async () => {
+      calls += 1;
+      if (calls === 1) throw new Error('HTTP 503');
+      return { features: [polygon], truncated: false };
+    } },
+  });
+  const { viewer, moveTo } = fakeViewer(t, { height: 2000 });
+  await layer.init(viewer);
+  await layer.enable(viewer);
+  for (let i = 0; i < 20 && calls < 2; i++)
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(calls, 2);
+  assert.equal(layer.getStats().count, 1);
+  await layer.destroy(viewer);
+  let rejected = 0;
+  const blocked = createLibraryViewLayer(entry, {
+    retryDelays: [1],
+    source: { loadDataset: async () => {
+      rejected += 1;
+      throw new Error('HTTP 429');
+    } },
+  });
+  moveTo(-77.03, 38.89);
+  await blocked.init(viewer);
+  await blocked.enable(viewer);
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  assert.equal(rejected, 1);
+  await blocked.destroy(viewer);
+});
+
+test('adaptive view queries island-scale coverage without affecting legacy limits', async (t) => {
+  const boxes = [];
+  const adaptive = { ...entry, coverage: { bbox: [-158.32, 21.22, -157.63, 21.74] },
+    source: { ...entry.source, view: { adaptive: true, maxAltitudeM: 250000 } } };
+  const layer = createLibraryViewLayer(adaptive, { source: {
+    loadDataset: async (_entry, { bbox }) => {
+      boxes.push(bbox);
+      return { features: [polygon], truncated: false };
+    },
+  } });
+  const { viewer } = fakeViewer(t, { height: 130500, lon: -157.95, lat: 21.49 });
+  await layer.init(viewer);
+  await layer.enable(viewer);
+  assert.equal(boxes.length, 1);
+  assert.ok(boxes[0][0] <= -158.32 && boxes[0][2] >= -157.63);
+  assert.ok(boxes[0][1] <= 21.22 && boxes[0][3] >= 21.74);
+  assert.equal(layer.getStats().count, 1);
   await layer.destroy(viewer);
 });

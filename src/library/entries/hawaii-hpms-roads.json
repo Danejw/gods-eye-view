@@ -1,0 +1,63 @@
+{
+  "id": "hawaii-hpms-roads",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Hawaii highway monitoring roads (2024)",
+  "provider": "Hawaii Statewide GIS",
+  "description": "HDOT Highway Performance Monitoring System road centerlines, 2024 reporting year, published in 2025. Includes functional classification and annual average daily traffic.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Transportation/MapServer/12",
+    "query": {
+      "outFields": "route_id,f_system_t,aadt"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -157.95,
+        21.33,
+        -157.83,
+        21.43
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 500
+  },
+  "display": {
+    "color": "#eab308",
+    "label": "route_id",
+    "fields": [
+      "f_system_t",
+      "aadt"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Transportation/MapServer/12/metadata?f=html&format=default",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Hawaii Department of Transportation; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Transportation/MapServer/12"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

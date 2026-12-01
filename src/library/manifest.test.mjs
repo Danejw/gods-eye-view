@@ -240,3 +240,11 @@ test('aerial tiles may be bounded, kept on top and hide a no-data fill', () => {
   assert.ok(pointErrors.includes('display.aerial is a boolean for tiles'));
   assert.ok(pointErrors.includes('display.noDataColor applies to tiles only'));
 });
+
+test('adaptive ArcGIS allows island-scale limits and validates page size', () => {
+  const source = { format: 'arcgis', url: 'https://data.example.org/FeatureServer/0',
+    fetch: 'browser-direct', view: { adaptive: true, maxAltitudeM: 250000 }, pageSize: 500 };
+  assert.equal(validateLibraryManifest(dataset({ source })).ok, true);
+  assert.equal(validateLibraryManifest(dataset({ source: { ...source, pageSize: 0 } })).ok, false);
+  assert.equal(validateLibraryManifest(dataset({ source: { ...source, view: { maxAltitudeM: 250000 } } })).ok, false);
+});

@@ -1,0 +1,63 @@
+{
+  "id": "hawaii-critical-habitat",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "Hawaii statewide critical habitat areas",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Consolidated designated critical habitat areas, including updates incorporated in March 2024. This statewide layer does not identify individual species or replace official determinations.",
+  "icon": "≈",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Terrestrial/MapServer/25",
+    "query": {
+      "outFields": "island,critical_h,acres"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -157.95,
+        21.33,
+        -157.83,
+        21.43
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 100
+  },
+  "display": {
+    "color": "#eab308",
+    "label": "island",
+    "fields": [
+      "critical_h",
+      "acres"
+    ]
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Terrestrial/MapServer/25/metadata?f=html&format=default",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "U.S. Fish and Wildlife Service, Pacific Islands Fish and Wildlife Office; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/Terrestrial/MapServer/25"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}

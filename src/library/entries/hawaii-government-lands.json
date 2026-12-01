@@ -1,0 +1,78 @@
+{
+  "id": "hawaii-government-lands",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Hawaii government land ownership (2022)",
+  "provider": "Hawaii Statewide GIS",
+  "description": "Public land ownership by county, federal, state and DHHL categories, compiled in 2022. Boundaries are not legal surveys; verify ownership with official records.",
+  "icon": "▦",
+  "maintainer": "github:Danejw",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -160.4,
+      18.8,
+      -154.6,
+      22.4
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/23",
+    "query": {
+      "outFields": "majorowner,type,gis_acres"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 250000,
+      "sample": [
+        -157.95,
+        21.33,
+        -157.83,
+        21.43
+      ],
+      "adaptive": true
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 5000,
+    "maxPages": 10,
+    "pageSize": 500
+  },
+  "display": {
+    "color": "#94a3b8",
+    "label": "majorowner",
+    "fields": [
+      "type",
+      "gis_acres"
+    ],
+    "colorBy": {
+      "field": "type",
+      "colors": {
+        "Public-State": "#64bf72",
+        "Public-State DHHL": "#14804a",
+        "Public-County": "#d58b33",
+        "Public-Federal": "#4895e8"
+      },
+      "labels": {
+        "Public-State": "State",
+        "Public-State DHHL": "State DHHL",
+        "Public-County": "County",
+        "Public-Federal": "Federal"
+      }
+    }
+  },
+  "licence": {
+    "name": "Provider terms (operator review required)",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/23/metadata?f=html&format=default",
+    "operatorOptIn": true
+  },
+  "attribution": {
+    "text": "Counties of Hawaii, Honolulu, Kauai and Maui; Hawaii Statewide GIS Program",
+    "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/23"
+  },
+  "status": "community",
+  "reviewed": "2026-11-30"
+}
