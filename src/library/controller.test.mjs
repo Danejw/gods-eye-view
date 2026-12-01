@@ -938,8 +938,16 @@ test('ArcGIS imports use the session catalog without storing selection or share 
   library.destroy();
 
   const hosted = createDataLibrary({ entries, ledger, dataManager: manager, services: {},
-    storage, source: source({}), fetchImpl, requireCatalog: true, initialHash: '' });
+    storage, source: source({}), fetchImpl, requireCatalog: true, localSessionImports: false, initialHash: '' });
   assert.equal(hosted.canImportArcgis, false);
   await assert.rejects(hosted.importArcgis(url, { acceptedTerms: true }), /unavailable/);
   hosted.destroy();
+
+  const local = createDataLibrary({ entries, ledger, dataManager: manager, services: {},
+    storage, source: source({}), fetchImpl, requireCatalog: true, localSessionImports: true, initialHash: '' });
+  assert.equal(local.canImportArcgis, true);
+  const result = await local.importArcgis(url, { acceptedTerms: true });
+  assert.ok(manager.isEnabled(libraryLayerId(result.id)));
+  assert.equal(await local.remove(result.id), true);
+  local.destroy();
 });

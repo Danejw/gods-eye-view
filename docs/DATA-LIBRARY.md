@@ -236,7 +236,7 @@ Set `source.view.adaptive: true` for regional ArcGIS datasets that need a wider 
 
 ### Temporary ArcGIS imports
 
-In a self-hosted instance that does not require a server-approved catalog, open
+In a local loopback instance (localhost, 127.0.0.1 or ::1), or an instance that does not require a server-approved catalog, open
 Browse data library, choose Import ArcGIS source, paste a public HTTPS ArcGIS
 REST directory, folder, MapServer, FeatureServer or numbered layer URL, and
 discover its contents. Browse a folder/service, select vector layers, review

@@ -75,6 +75,9 @@ export function createDataLibrary({
     fetchData,
     requireCatalog,
   }),
+  // Local standalone sessions may import public URLs even when the built-in
+  // catalog is served by the local server.
+  localSessionImports = ['localhost', '127.0.0.1', '[::1]'].includes(globalThis.location?.hostname),
   retryMs = CATALOG_RETRY_MS,
   setTimer = (run, ms) => setTimeout(run, ms),
   clearTimer = (timer) => clearTimeout(timer),
@@ -90,7 +93,9 @@ export function createDataLibrary({
   const temporary = new Map();
   const importing = new Set();
   let nextImportId = 0;
-  const canImportArcgis = !requireCatalog && !source.requireCatalog;
+  const canImportArcgis = localSessionImports || (!requireCatalog && !source.requireCatalog);
+  // Never send temporary URLs through the catalog-controlled source/proxy.
+  const sessionSource = createLibrarySource({ entries: [], fetchImpl, requireCatalog: false });
   let availability = new Map();
   let serverPresent = false;
   let selection = { added: [], on: [] };
@@ -144,9 +149,10 @@ export function createDataLibrary({
         console.warn(`[Library] ${entry.id} remove failed:`, error),
       );
     };
+    const layerSource = entry.maintainer === 'session-import' ? sessionSource : source;
     if (entry.kind === 'dataset' && entry.source.view)
       return createLibraryViewLayer(entry, {
-        source,
+        source: layerSource,
         onZoom,
         onRemove,
         requestRender,
@@ -154,7 +160,7 @@ export function createDataLibrary({
     if (entry.kind === 'dataset')
       return createLibraryDatasetLayer(entry, {
         services,
-        source,
+        source: layerSource,
         onZoom,
         onRemove,
       });
@@ -567,8 +573,7 @@ export function createDataLibrary({
   function list() {
     // A required catalog shows nothing until it answers, and an entry this
     // instance's server does not list is not shown at all.
-    if (source.requireCatalog && !loaded) return [];
-    const shown = entries.filter(
+    const shown = (source.requireCatalog && !loaded ? [] : entries).filter(
       (entry) => availability.get(entry.id)?.listed !== false,
     );
     return [...shown, ...temporary.values()].map((entry) => {
