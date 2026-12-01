@@ -233,3 +233,16 @@ maintainer will own it. Promotion and demotion are maintainer decisions.
 ### Adaptive regional ArcGIS views
 
 Set `source.view.adaptive: true` for regional ArcGIS datasets that need a wider overview, and choose `maxAltitudeM` up to 300,000. The view follows the visible area within a bounded window, clipped to declared coverage. Regional queries use four spatial quadrants when the request budget allows, round-robin paging, and server-side geometry simplification at wider scales. The page size, total request count, byte and feature caps still apply; incomplete results are marked PARTIAL. Fine views do not reuse coarse cached geometry. Dense layers may still need a provider-hosted raster overview; this vector path does not promise complete parcel coverage at island scale.
+
+### Temporary ArcGIS imports
+
+In a self-hosted instance that does not require a server-approved catalog, open
+Browse data library, choose Import ArcGIS source, paste a public HTTPS ArcGIS
+REST directory, folder, MapServer, FeatureServer or numbered layer URL, and
+discover its contents. Browse a folder/service, select vector layers, review
+provider terms, and add them. The importer probes selected layers, creates
+validated manifests in memory and uses the existing library renderer. Use the
+normal layer controls to zoom, toggle or remove them. Imports do not enter
+the static catalog, ledger, browser storage or share links and disappear on
+reload. Keyed, non-GeoJSON, unsupported and CORS-blocked services cannot be
+imported; the importer never sends arbitrary URLs through the server proxy.

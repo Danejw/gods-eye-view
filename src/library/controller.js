@@ -18,6 +18,7 @@ import {
   writeStoredLibrarySelection,
 } from './selection.js';
 import { createLibrarySource } from './source.js';
+import { arcgisImportKey, discoverArcgis, inspectArcgisLayer } from './arcgisImporter.js';
 import {
   createLibraryDatasetLayer,
   createLibraryTileLayer,
@@ -85,6 +86,11 @@ export function createDataLibrary({
     entries.filter(({ kind }) => kind !== 'pack').map(({ id }) => id),
   );
   const tokens = readLibraryLedger(ledger);
+  // Session imports deliberately never enter the saved selection or ledger.
+  const temporary = new Map();
+  const importing = new Set();
+  let nextImportId = 0;
+  const canImportArcgis = !requireCatalog && !source.requireCatalog;
   let availability = new Map();
   let serverPresent = false;
   let selection = { added: [], on: [] };
@@ -184,6 +190,7 @@ export function createDataLibrary({
   const unsubscribeManager = dataManager.subscribe?.((change) => {
     if (change?.type !== 'visibility') return;
     const id = libraryEntryIdOf(change.layerId);
+    if (temporary.has(id)) { notify(); return; }
     if (!id || !selection.added.includes(id)) return;
     // Like core layer state: only explicit choices are remembered, never a
     // Context session's temporary changes or a restore.
@@ -403,7 +410,7 @@ export function createDataLibrary({
   async function add(id) {
     if (destroyed || !addable(id) || pending.has(id)) return false;
     // A full library refuses the entry before its layer exists.
-    if (!selection.added.includes(id) && selection.added.length >= MAX_SELECTED)
+    if (!selection.added.includes(id) && selection.added.length + temporary.size + importing.size >= MAX_SELECTED)
       return false;
     const entry = byId.get(id);
     const work = (async () => {
@@ -428,6 +435,49 @@ export function createDataLibrary({
     }
   }
 
+  /** Discover only public browser-direct services; hosted catalog policy wins. */
+  async function discoverImport(url, { signal } = {}) {
+    if (destroyed || !canImportArcgis) throw new Error('Session imports are unavailable on this instance.');
+    return discoverArcgis(url, { fetchImpl, signal });
+  }
+
+  async function importArcgis(url, { signal, acceptedTerms = false } = {}) {
+    if (destroyed || !canImportArcgis) throw new Error('Session imports are unavailable on this instance.');
+    if (!acceptedTerms) throw new Error('Review and accept the provider terms first.');
+    const key = arcgisImportKey(url);
+    if (!key) throw new Error('Invalid ArcGIS layer URL.');
+    if (entries.some(e => e.source.format === 'arcgis' && arcgisImportKey(e.source.url) === key))
+      throw new Error('This source is already in the built-in Data Library. Use its existing entry.');
+    if (importing.has(key) || [...temporary.values()].some(e => arcgisImportKey(e.source.url) === key))
+      throw new Error('This layer is already imported or being imported.');
+    if (selection.added.length + temporary.size + importing.size >= MAX_SELECTED)
+      throw new Error('The Data Library is full. Remove a layer first.');
+    importing.add(key);
+    let entry;
+    try {
+      let id;
+      do { id = 'session-arcgis-' + ++nextImportId; }
+      while (byId.has(id) || temporary.has(id) || isRegistered(id));
+      entry = await inspectArcgisLayer(url, { id, fetchImpl, signal });
+      signal?.throwIfAborted();
+      if (destroyed) throw new Error('The Data Library was closed.');
+      if (selection.added.length + temporary.size >= MAX_SELECTED)
+        throw new Error('The Data Library is full. Remove a layer first.');
+      if (!register(entry)) throw new Error('Could not register this layer.');
+      temporary.set(id, entry);
+      pending.set(id, true);
+      notify();
+      await dataManager.setEnabled(libraryLayerId(id), true, { origin: 'user' });
+      if (!dataManager.isEnabled?.(libraryLayerId(id)))
+        throw new Error('The layer could not be enabled. Use its row to retry or remove it.');
+      return { id, title: entry.title };
+    } finally {
+      importing.delete(key);
+      if (entry) pending.delete(entry.id);
+      notify();
+    }
+  }
+
   /**
    * Remove an entry from the panel and destroy its layer.
    * @param {string} id
@@ -442,6 +492,7 @@ export function createDataLibrary({
         isRegistered(id) &&
         !(await dataManager.unregisterLibraryLayer(libraryLayerId(id)))
       ) {
+        if (temporary.has(id)) { notify(); return false; }
         // Switched off before teardown failed: it is no longer on, so the
         // link and what is remembered must not say it is.
         if (!dataManager.isEnabled?.(libraryLayerId(id))) {
@@ -454,6 +505,7 @@ export function createDataLibrary({
         }
         return false;
       }
+      if (temporary.delete(id)) { notify(); return true; }
       selection = {
         added: selection.added.filter((other) => other !== id),
         on: selection.on.filter((other) => other !== id),
@@ -477,7 +529,7 @@ export function createDataLibrary({
    */
   async function reset() {
     if (destroyed) return 0;
-    const ids = [...selection.added];
+    const ids = [...selection.added, ...temporary.keys()];
     let removed = 0;
     for (const id of ids) if (await remove(id)) removed += 1;
     return removed;
@@ -519,8 +571,9 @@ export function createDataLibrary({
     const shown = entries.filter(
       (entry) => availability.get(entry.id)?.listed !== false,
     );
-    return shown.map((entry) => {
-      const state = availability.get(entry.id) || {
+    return [...shown, ...temporary.values()].map((entry) => {
+      const session = temporary.has(entry.id);
+      const state = session ? { available: true, reason: null } : availability.get(entry.id) || {
         available: false,
         reason: started ? 'server-unavailable' : null,
       };
@@ -530,7 +583,7 @@ export function createDataLibrary({
         reason: state.reason,
         // An entry this instance cannot serve now stays added (and can be
         // removed) without a layer: it still holds a place in the library.
-        added: selection.added.includes(entry.id),
+        added: session || selection.added.includes(entry.id),
         on: dataManager.isEnabled?.(libraryLayerId(entry.id)) === true,
         busy: pending.has(entry.id),
         canZoom: typeof zoomTo === 'function' && isRegistered(entry.id),
@@ -577,6 +630,9 @@ export function createDataLibrary({
 
   return {
     start,
+    canImportArcgis,
+    discoverImport,
+    importArcgis,
     add,
     remove,
     summary,
@@ -600,6 +656,10 @@ export function createDataLibrary({
       if (retryTimer !== null) clearTimer(retryTimer);
       retryTimer = null;
       unsubscribeManager?.();
+      for (const id of temporary.keys()) {
+        Promise.resolve(dataManager.unregisterLibraryLayer(libraryLayerId(id))).catch(() => {});
+      }
+      temporary.clear();
       shareLink?.setLibraryParamsEncoder?.(null);
       shareLink?.setLibraryShareListener?.(null);
       listeners.clear();
